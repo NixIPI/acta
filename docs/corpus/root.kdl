@@ -1,0 +1,899 @@
+/* SPDX-License-Identifier: MIT
+ * Copyright (C) 2026 Jaxxen
+ */
+
+// Decisions this book quotes, extracted from one conversation.
+// Written by `acta`; every entry is reproduced from its archive.
+
+entry "2026-10-20T22:32:39.705Z" {
+    text #"""
+        The session had hit 98% capacity, so I had to compact it. I now think it may actually be worth doing the Nihil model of quoting & provenant decisions. That tooling will become its own repo soon, but for right now, you can run it using nix develop on ~/nihil
+
+        The uncompacted root session can be found at /home/jaxxen/age-plugin-fido2-rk-archives/root-uncompacted/a0872984-1deb-4c74-a0d7-439d7481844b.jsonl
+        """#
+    quote Q-b587cd class=Stated confidence=confirmed {
+        excerpt "[...] I now think it may actually be worth doing the Nihil model of quoting & provenant decisions. That tooling will become its own repo soon [...]"
+    }
+}
+
+entry "2026-10-20T22:38:14.566Z" {
+    text "More specifically: don't copy the corpus code here. After this plugin is working, I will create a dedicated repo for claude-code corpus creator (C⁴/C4). For now, use `nix develop path:/home/jaxxen/nihil` to get the corpus commands."
+    fix {
+        from "claude-code corpus creator (C⁴/C4)"
+        to "[Acta]"
+    }
+    quote Q-12bb18 class=Stated confidence=confirmed {
+        excerpt "[...] After this plugin is working, I will create a dedicated repo for [Acta]. [...]"
+    }
+}
+
+entry "2026-10-20T22:48:52.129Z" {
+    text #"""
+        Lets actually just make C4 now. Dir: ~/c4
+        Shouldn't be too intensive to make.
+        Prompt me with MCQs to determine what hasn't been.
+        """#
+    quote Q-223c8c class=Stated confidence=confirmed {
+        excerpt "Lets actually just make C4 now. [...]"
+    }
+}
+
+entry "2026-10-20T22:53:43.012Z" {
+    question "Binary names?"
+    chosen "c4 + mdbook-c4"
+    option "c4 + mdbook-c4" recommended=#true {
+        description "A `c4` CLI with subcommands, plus `mdbook-c4` as the preprocessor. mdBook finds `mdbook-<name>` on its own, so book.toml needs just `[preprocessor.c4]`."
+    }
+    option "One c4 binary" {
+        description #"`c4` also acts as the preprocessor (`command = "c4 mdbook"` in book.toml). One binary, but every book.toml has to spell out the command."#
+    }
+    option "c4-corpus + c4-mdbook" {
+        description "Mirrors nihil's current split (nihil-corpus, nihil-mdbook) under the new name."
+    }
+    quote O-bdbd80 class=Selected confidence=confirmed {
+        excerpt #"""
+            c4 + mdbook-c4
+
+            A `c4` CLI with subcommands, plus `mdbook-c4` as the preprocessor. mdBook finds `mdbook-<name>` on its own, so book.toml needs just `[preprocessor.c4]`.
+            """#
+    }
+}
+
+entry "2026-10-20T22:53:43.012Z" {
+    question "C4's license? Nihil's tools are AGPL-3.0-or-later, but you're their only author, so you can relicense."
+    chosen "MIT"
+    option "MIT" recommended=#true {
+        description "Your default for most things. One thing matters here: if C4 ships theme JS/CSS, that code lands inside every rendered book, and MIT books (like the age spec) shouldn't end up carrying AGPL code."
+    }
+    option "AGPL-3.0-or-later" {
+        description "Your choice for novel, serious projects, matching Nihil. Running it as a build tool doesn't affect a book's license, but any shipped theme assets would carry AGPL into the output."
+    }
+    quote O-7ae46f class=Selected confidence=confirmed {
+        excerpt #"""
+            MIT
+
+            Your default for most things. One thing matters here: if C4 ships theme JS/CSS, that code lands inside every rendered book, and MIT books (like the age spec) shouldn't end up carrying AGPL code.
+            """#
+    }
+}
+
+entry "2026-10-20T22:53:43.012Z" {
+    question "What goes into C4? (The corpus CLI — find/add/derive/cut/verify/check — is in regardless.)"
+    chosen "Quote preprocessor" "Requirement IDs" "Data layer" "Theme assets"
+    text "The whole thing. It can be expanded, shrunk, modularized, or shifted later."
+    option "Quote preprocessor" {
+        description "The mdBook preprocessor for {{#quote}}, {{#derived}} and the quote/option/derived indexes. Without it, a book can't render a corpus."
+    }
+    option "Requirement IDs" {
+        description "Configurable prefix (N-, RK-), allocation of ?????? placeholders, one hex pool shared with Q-/O-/D- keys, the retired list, and the generated requirements index. Replaces nihil's lint-requirement-ids.sh and the spec's four ID scripts."
+    }
+    option "Data layer" {
+        description "{{#data <name>}} tables rendered from docs/data/*.toml, each carrying a [provenance] key. Nihil uses it heavily; the age spec doesn't use it yet."
+    }
+    option "Theme assets" {
+        description "provenance.js/.css: recognizes provenance blocks, switches between inline and reference mode, adds the AI-notice footer. Each book currently keeps its own copy."
+    }
+    quote Q-c2442e class=Stated confidence=confirmed {
+        excerpt "The whole thing. It can be expanded, shrunk, modularized, or shifted later."
+    }
+    quote O-83e087 class=Selected confidence=confirmed {
+        excerpt #"""
+            Quote preprocessor
+
+            The mdBook preprocessor for {{#quote}}, {{#derived}} and the quote/option/derived indexes. Without it, a book can't render a corpus.
+            """#
+    }
+    quote O-74a7b7 class=Selected confidence=confirmed {
+        excerpt #"""
+            Requirement IDs
+
+            Configurable prefix (N-, RK-), allocation of ?????? placeholders, one hex pool shared with Q-/O-/D- keys, the retired list, and the generated requirements index. [...]
+            """#
+    }
+    quote O-ee0f6c class=Selected confidence=confirmed {
+        excerpt #"""
+            Data layer
+
+            {{#data <name>}} tables rendered from [...], each carrying a [provenance] key. [...]
+            """#
+    }
+    quote O-a6bfd1 class=Selected confidence=confirmed {
+        excerpt #"""
+            Theme assets
+
+            provenance.js/.css: recognizes provenance blocks, switches between inline and reference mode, adds the AI-notice footer. [...]
+            """#
+    }
+}
+
+entry "2026-10-20T22:53:43.012Z" {
+    question "Where does a project configure C4: the ID prefix and areas, paths, the retired list, the footer text?"
+    chosen "c4.toml at repo root"
+    option "book.toml [preprocessor.c4]" recommended=#true {
+        description "One place. mdBook hands this table to the preprocessor, and the CLI reads the same table. A book's C4 settings sit next to the book's own settings."
+    }
+    option "c4.toml at repo root" {
+        description "A separate file, not tied to mdBook. That's useful if a corpus ever backs something other than an mdBook."
+    }
+    quote O-ee9329 class=Selected confidence=confirmed {
+        excerpt "[...] A separate file, not tied to mdBook. That's useful if a corpus ever backs something other than an mdBook."
+    }
+}
+
+entry "2026-10-20T23:04:43.618Z" {
+    question "How is C4 itself documented?"
+    chosen "Its own provenance book"
+    option "README + method docs" recommended=#true {
+        description "A README, plus docs/ explaining the method (classes, excerpt rules, keys, the c4.toml reference). Books can {{#include}} these into their Method part instead of each writing its own."
+    }
+    option "Its own provenance book" {
+        description "Spec-first, like the age plugin: an mdBook with requirements and quotes, built with C4 itself. More work, but it practices what it enforces."
+    }
+    option "README only" {
+        description "Minimal. Each book keeps writing its own Method chapters."
+    }
+    quote O-cab1bb class=Selected confidence=confirmed {
+        excerpt #"""
+            Its own provenance book
+
+            Spec-first, like the age plugin: an mdBook with requirements and quotes, built with C4 itself. More work, but it practices what it enforces.
+            """#
+    }
+}
+
+entry "2026-10-20T23:04:43.618Z" {
+    question "How should a book get C4's theme assets (provenance.js/.css, footer notice)?"
+    chosen "c4 writes, check guards"
+    option "c4 writes, check guards" recommended=#true {
+        description "`c4 theme` writes docs/theme/c4.{js,css}; book.toml lists them, and `c4 check` fails if they drift from the C4 version in use. Works with plain `mdbook serve`, with or without Nix."
+    }
+    option "Preprocessor injects" {
+        description "mdbook-c4 inlines the CSS and JS into every chapter. Nothing is written into the book repo, but each page carries roughly 10 KB of duplicated script."
+    }
+    option "Nix copies at build" {
+        description "The C4 flake drops the assets into the build tree before mdbook runs. Nothing is committed, but `mdbook serve` outside Nix renders without them."
+    }
+    quote O-1cbdd3 class=Selected confidence=confirmed {
+        excerpt #"""
+            c4 writes, check guards
+
+            `c4 theme` writes docs/theme/c4.{js,css}; book.toml lists them, and `c4 check` fails if they drift from the C4 version in use. Works with plain `mdbook serve`, with or without Nix.
+            """#
+    }
+}
+
+entry "2026-10-20T23:04:43.618Z" {
+    question "Repository?"
+    chosen "NixIPI/c4, git init now"
+    option "NixIPI/c4, git init now" {
+        description "Same hosting model as the others (GitLab primary, GitHub mirror; creating the remotes waits for your go-ahead). I run `git init` in ~/c4; you make every commit."
+    }
+    option "NixIPI/c4, no git init yet" {
+        description "Same hosting plan, but I leave ~/c4 un-initialized, as with the age repos. Flake commands then use path:."
+    }
+    quote O-ca4d8d class=Selected confidence=confirmed {
+        excerpt #"""
+            NixIPI/c4, git init now
+
+            Same hosting model as the others (GitLab primary, GitHub mirror; creating the remotes waits for your go-ahead). I run `git init` in ~/c4; you make every commit.
+            """#
+    }
+}
+
+entry "2026-10-20T23:04:43.618Z" {
+    question "Rollout order?"
+    chosen "C4, then age spec; Nihil later"
+    option "C4, then age spec; Nihil later" recommended=#true {
+        description "Build C4, then adopt it in the age spec. Nihil has staged, uncommitted changes to its corpus tools and its own sessions, so it switches over in a Nihil session, which first ports those changes into C4."
+    }
+    option "C4, then both now" {
+        description "I also swap Nihil's corpus-tools/preprocessor for the C4 input in this session, which touches a tree with staged work in progress."
+    }
+    quote O-66710b class=Selected confidence=confirmed {
+        excerpt #"""
+            C4, then age spec; Nihil later
+
+            Build C4, then adopt it in the age spec. Nihil has staged, uncommitted changes to its corpus tools and its own sessions, so it switches over in a Nihil session, which first ports those changes into C4.
+            """#
+    }
+}
+
+entry "2026-10-20T23:09:33.545Z" {
+    question "Nihil has two more lints. Should C4 take them on as well? (The quote typography and AI-notice lint is in either way.)"
+    chosen "Neither"
+    option "SPDX header lint" {
+        description "Checks that every file starts with the SPDX block in the right comment syntax. General repo hygiene, not corpus-specific; it could also live in the future shared NixIPI infra."
+    }
+    option "Commit-scope lint" {
+        description "Checks commit titles against a scope list (nihil's docs/data/scopes.toml). Also general repo hygiene."
+    }
+    option "Neither" {
+        description "C4 stays about corpus, provenance and identifiers. Each repo keeps its own SPDX and scope lints until the shared infra exists."
+    }
+    quote O-cc73d0 class=Selected confidence=confirmed {
+        excerpt #"""
+            Neither
+
+            C4 stays about corpus, provenance and identifiers. Each repo keeps its own SPDX and scope lints until the shared infra exists.
+            """#
+    }
+}
+
+entry "2026-10-20T23:09:33.545Z" {
+    question "Prefix for C4's own requirement IDs? (The hex is the identity; the area label is decorative. C- stays for commitments.)"
+    chosen "C4-<area>-<hex>"
+    text "C4-<area>-<hex> and Commitment should be something other than C-, but i'm not sure what."
+    option "C4-<area>-<hex>" recommended=#true {
+        description "Reads as the project's name, like N- and RK-. Areas: corpus, archive, excerpt, ids, render, data, theme, cli, nix. Since C4- differs from C- at the second character, the pool scan still tells them apart."
+    }
+    option "R-<area>-<hex>" {
+        description "Neutral, but carries no project name, so a C4 requirement quoted elsewhere doesn't say where it's from."
+    }
+    quote O-75276b class=Selected confidence=confirmed {
+        excerpt "[...] Areas: corpus, archive, excerpt, ids, render, data, theme, cli, nix. [...]"
+    }
+    quote Q-cf0205 class=Stated confidence=confirmed {
+        excerpt "[...] Commitment should be something other than C-, but i'm not sure what."
+    }
+}
+
+entry "2026-10-20T23:09:33.545Z" {
+    question "The method C4 enforces was decided in Nihil's conversations (the Hansard rule, Q-/O- separation, cuts instead of edits). Should C4's book cite those decisions?"
+    chosen "Copy Nihil's entries"
+    option "Copy Nihil's entries" recommended=#true {
+        description "Copy the relevant entries verbatim from nihil's docs/corpus into C4's corpus, so the method cites its real origin. `check` works without the archives; `verify` needs nihil's archive paths, which you'd give me when it's run."
+    }
+    option "Re-confirm here" {
+        description "Leave Nihil's corpus alone and put each method rule to you as a Derived statement in this session. Self-contained, but it records a second, weaker acceptance of rules you originally stated yourself."
+    }
+    quote O-672ebb class=Selected confidence=confirmed {
+        excerpt #"""
+            Copy Nihil's entries
+
+            Copy the relevant entries verbatim from nihil's docs/corpus into C4's corpus, so the method cites its real origin. [...]
+            """#
+    }
+}
+
+entry "2026-10-20T23:16:13.169Z" {
+    question "CI for C4?"
+    chosen "Pipeline now"
+    option "Flake checks only" recommended=#true {
+        description "`nix flake check` runs rustfmt, clippy, the tests, C4's own book and `c4 check` on itself. .gitlab-ci.yml and ci.sh wait for the shared NixIPI infra input, as already recorded for the age repos."
+    }
+    option "Pipeline now" {
+        description ".gitlab-ci.yml + ci.sh in nihil's style, written today and replaced once the shared infra exists."
+    }
+    quote O-6b06ea class=Selected confidence=confirmed {
+        excerpt #"""
+            Pipeline now
+
+            .gitlab-ci.yml + ci.sh in nihil's style, written today and replaced once the shared infra exists.
+            """#
+    }
+}
+
+entry "2026-10-20T23:16:13.169Z" {
+    question #"Commitment prefix, replacing C-? (Nihil defines a commitment as "a promise the project makes to somebody outside it".)"#
+    text "Promise != commitment, and i'm not making promises here. the other 3 options don't fit."
+    option "P- (promise)" recommended=#true {
+        description "Matches Nihil's own definition word for word, and no other prefix in the pool (Q, O, D, N, RK, C4) starts with P."
+    }
+    option "G- (guarantee)" {
+        description #"Stronger wording. Some commitments are processes ("we answer reports within N days") rather than guarantees, so it overstates those."#
+    }
+    option "U- (undertaking)" {
+        description "The precise legal term for a promise to act, but uncommon in everyday English."
+    }
+    option "V- (vow)" {
+        description "Short and distinctive, though it sounds ceremonial for something like a disclosure policy."
+    }
+    quote Q-f940e3 class=Stated confidence=confirmed {
+        excerpt "Promise != commitment, and i'm not making promises here. [...]"
+    }
+}
+
+entry "2026-10-20T23:16:13.169Z" {
+    question "Fixed by C4 or set per project?"
+    chosen "Per-project config"
+    text "#2 because i don't expect C4's spec to be stable from this conversation alone. we're making it now because we need it now. it can—and will—be highly subject to change. the readme and docs should make that prominent and indicate that others should not rely on C4 until it becomes more stable."
+    option "Fixed; books migrate" recommended=#true {
+        description "C4 fixes Q-/O-/D- and the commitment prefix; only the requirement prefix (N-, RK-, C4-) is configurable. The hex is the identity, so C-f6e91e becomes P-f6e91e when the age spec adopts C4, and Nihil switches when it migrates. Nothing gets retired."
+    }
+    option "Per-project config" {
+        description "c4.toml sets the commitment prefix, so Nihil and the age spec could keep C-. More flexible, but the same kind of thing ends up spelled differently from book to book."
+    }
+    quote O-1a8aa3 class=Selected confidence=confirmed {
+        excerpt #"""
+            Per-project config
+
+            [...] Nihil and the age spec could keep C-. More flexible, but the same kind of thing ends up spelled differently from book to book.
+            """#
+    }
+    quote Q-21aa1d class=Stated confidence=confirmed {
+        excerpt "[...] i don't expect C4's spec to be stable from this conversation alone. we're making it now because we need it now. it can—and will—be highly subject to change. the readme and docs should make that prominent and indicate that others should not rely on C4 until it becomes more stable."
+    }
+}
+
+entry "2026-10-20T23:16:13.169Z" {
+    question "Nihil fails a Stated quote that has a spaced em dash, because it treats spaced dashes as AI-written and tight ones as your voice. What does C4 do?"
+    chosen "c4.toml setting, on by default"
+    option "c4.toml setting, on by default" recommended=#true {
+        description "`[quotes] tight-em-dash = true` by default. Your books keep the check without doing anything, and another author whose own style uses spaced dashes can turn it off."
+    }
+    option "Always on" {
+        description "Hard rule, as in Nihil. Simplest, but it encodes one author's typography into a general tool."
+    }
+    option "Drop it" {
+        description "Rely on excerpt matching alone. Since an excerpt has to match its entry anyway, a spaced dash only gets through via a recorded fix."
+    }
+    quote O-f4b810 class=Selected confidence=confirmed {
+        excerpt #"""
+            c4.toml setting, on by default
+
+            [...] Your books keep the check without doing anything, and another author whose own style uses spaced dashes can turn it off.
+            """#
+    }
+}
+
+entry "2026-10-20T23:18:44.855Z" {
+    question "Commitment prefix for C4's book (P-, G-, U-, V- and C- are out)?"
+    chosen "CM-<hex>"
+    option "CM-<hex>" {
+        description #"Short for "commitment" itself, so it carries no other word's meaning. Two letters, like RK- and C4-, and it can't be mistaken for C4-<area>- or C-."#
+    }
+    option "X-<hex>" {
+        description #""External." Nihil's definition hinges on direction ("to somebody outside it, rather than something an implementer builds"), so the prefix names that, not a strength of promise."#
+    }
+    option "T-<hex>" {
+        description #""Term," as in the terms a project holds itself to: a standing condition, not a pledge."#
+    }
+    option "K-<hex>" {
+        description #""Kept": what the project keeps to. Meaningless at first sight, which some prefer for an identifier."#
+    }
+    quote O-5843bd class=Selected confidence=confirmed {
+        excerpt #"""
+            CM-<hex>
+
+            Short for "commitment" itself, so it carries no other word's meaning. [...]
+            """#
+    }
+}
+
+entry "2026-10-21T00:06:43.767Z" {
+    question "Open question 2: Nihil's excerpt rule exists only in its CLAUDE.md, with no corpus entry behind it. Which rule governs quotes in books C4 serves?"
+    chosen "Mechanics only"
+    option "Mechanics only" recommended=#true {
+        description "Quotes are corrected for mechanics and for nothing else. Grammar and typos may be fixed silently, as recorded fixes; inserted words and cuts are marked in brackets; sentence structure, word choice, voice, typography and terminology are never changed. The test is whether the author would recognize the sentence as their own."
+    }
+    option "Every change marked" {
+        description "As above, except nothing is silent: even a typo fix appears in the excerpt as a bracketed replacement, so a reader sees every difference from the record."
+    }
+    option "Verbatim only" {
+        description "No corrections at all. Typos and grammar stay exactly as typed; only cuts are marked."
+    }
+    quote O-b93f73 class=Selected confidence=confirmed {
+        excerpt #"""
+            Mechanics only
+
+            Quotes are corrected for mechanics and for nothing else. Grammar and typos may be fixed silently, as recorded fixes; inserted words and cuts are marked in brackets; sentence structure, word choice, voice, typography and terminology are never changed. The test is whether the author would recognize the sentence as their own.
+            """#
+    }
+}
+
+entry "2026-10-21T00:06:43.767Z" {
+    question "Open question 3: should `c4 check` require provenance on every requirement and commitment? On your books today, 5 of Nihil's 88 definitions and 16 of C4's 88 have no marker earlier in their section."
+    chosen "Setting, pending allowed"
+    option "Setting, pending allowed" recommended=#true {
+        description "`[ids] require-provenance` in c4.toml, on for C4's book: a definition needs a `{{#quote}}`, `{{#derived}}` or `{{#data}}` earlier in its section (since the last heading). A `provenance pending` comment counts, and `c4 check` reports how many are pending."
+    }
+    option "Setting, pending fails" {
+        description "The same check, but a pending marker does not count, so a book cannot pass while any provenance is outstanding."
+    }
+    option "Don't check" {
+        description "Leave it a rule for the writer, as in Nihil."
+    }
+    quote O-30b128 class=Selected confidence=confirmed {
+        excerpt #"""
+            Setting, pending allowed
+
+            [...] a definition needs a `{{#quote}}`, `{{#derived}}` or `{{#data}}` earlier in its section (since the last heading). A `provenance pending` comment counts, and `c4 check` reports how many are pending.
+            """#
+    }
+}
+
+entry "2026-10-21T00:06:43.767Z" {
+    question "Open question 9: the areas offered with the C4- prefix had nothing for configuration or engineering, so the draft files them under cli and nix. What should C4's areas be?"
+    chosen "Add config and project"
+    option "Add config and project" recommended=#true {
+        description "corpus, archive, excerpt, ids, render, data, theme, cli, config, nix, project: `config` for c4.toml, `project` for stability, the repository, CI and security; `nix` keeps the flake."
+    }
+    option "Add config only" {
+        description "corpus, archive, excerpt, ids, render, data, theme, cli, config, nix: engineering stays under nix."
+    }
+    option "Keep the nine" {
+        description "As offered: configuration under cli, engineering under nix."
+    }
+    quote O-f4d077 class=Selected confidence=confirmed {
+        excerpt #"""
+            Add config and project
+
+            corpus, archive, excerpt, ids, render, data, theme, cli, config, nix, project: [...] `project` for stability, the repository, CI and security; `nix` keeps the flake.
+            """#
+    }
+}
+
+entry "2026-10-21T00:06:43.767Z" {
+    question "Open questions 4–7: which of C4's additions over Nihil's tools stay? Anything left unselected is reverted to Nihil's behavior."
+    chosen "Split multi-select answers" "Strict --chose" "Index links" "New commands, escape"
+    option "Split multi-select answers" {
+        description "A multi-select answer that arrives as one comma-joined string is split where its trailing parts are offered labels; those become choices and the rest is typed text."
+    }
+    option "Strict --chose" {
+        description "`--chose` must name an option that was actually offered with the question."
+    }
+    option "Index links" {
+        description "Each identifier in the requirement and commitment indexes links to its definition."
+    }
+    option "New commands, escape" {
+        description "`c4 import`, `c4 allocate`, `c4 theme`, and a backslash before a directive to show it unexpanded."
+    }
+    quote O-4d3d43 class=Selected confidence=confirmed {
+        excerpt #"""
+            Split multi-select answers
+
+            A multi-select answer that arrives as one comma-joined string is split where its trailing parts are offered labels; those become choices and the rest is typed text.
+            """#
+    }
+    quote O-45fe00 class=Selected confidence=confirmed {
+        excerpt #"""
+            Strict --chose
+
+            `--chose` must name an option that was actually offered with the question.
+            """#
+    }
+    quote O-0ef4dc class=Selected confidence=confirmed {
+        excerpt #"""
+            Index links
+
+            Each identifier in the requirement and commitment indexes links to its definition.
+            """#
+    }
+    quote O-8711b5 class=Selected confidence=confirmed {
+        excerpt #"""
+            New commands, escape
+
+            `c4 import`, `c4 allocate`, `c4 theme`, and a backslash before a directive to show it unexpanded.
+            """#
+    }
+}
+
+entry "2026-10-21T00:10:10.855Z" {
+    question "Open question 10: C4's book footer?"
+    chosen "Quotes, code and tests"
+    option "Nihil's notice" recommended=#true {
+        description "Documentation assisted by AI—fact-check from the quotes and the code. · © Jaxxen & C4 Contributors · MIT"
+    }
+    option "Quotes, code and tests" {
+        description "Documentation assisted by AI—fact-check from the quotes, the code and the tests. · © Jaxxen & C4 Contributors · MIT"
+    }
+    quote O-51ef88 class=Selected confidence=confirmed {
+        excerpt #"""
+            Quotes, code and tests
+
+            Documentation assisted by AI—fact-check from the quotes, the code and the tests. · © Jaxxen & C4 Contributors · MIT
+            """#
+    }
+}
+
+entry "2026-10-21T00:10:10.855Z" {
+    question "Open question 11: C4's security disclosure commitments (CM-)?"
+    chosen "Same, without CVEs"
+    text "#2, and it will switch to a security.md on jaxxen.dev later"
+    option "Same seven as age" recommended=#true {
+        description "The process selected for age-plugin-fido2-rk: encrypted reports to the published key with a no-details fallback; the key and fingerprints in SECURITY.md; key replacement in an SSH-signed commit; no time-to-resolution; no supported version yet; 90-day disclosure; advisory, CVE and changelog entry naming the reporter."
+    }
+    option "Same, without CVEs" {
+        description "As above, but fixed flaws get an advisory and a changelog entry and no CVE request, since C4 is a documentation tool with no users outside its author's projects."
+    }
+    option "Point to a shared policy" {
+        description "C4's SECURITY.md points to one NixIPI-wide policy, to be written once and shared by every project, instead of carrying its own copy."
+    }
+    quote O-0dcbe9 class=Selected confidence=confirmed {
+        excerpt #"""
+            Same, without CVEs
+
+            As above, but fixed flaws get an advisory and a changelog entry and no CVE request, since C4 is a documentation tool with no users outside its author's projects.
+            """#
+    }
+    quote Q-fb2ddf class=Stated confidence=confirmed {
+        excerpt "[...] it will switch to a security.md on jaxxen.dev later"
+    }
+}
+
+entry "2026-10-21T00:10:10.855Z" {
+    question "Open question 12: which runner does C4's pipeline target?"
+    chosen "NixIPI group runner"
+    option "NixIPI group runner" recommended=#true {
+        description "Shell executor on your NixOS machine, tag nix, as decided for age-plugin-fido2-rk. Nothing runs until that runner exists."
+    }
+    option "Shared runners now" {
+        description "Nihil's setup: the nixos/nix image on GitLab's shared runners, using compute minutes, until the group runner exists."
+    }
+    quote O-c81a13 class=Selected confidence=confirmed {
+        excerpt #"""
+            NixIPI group runner
+
+            Shell executor on your NixOS machine, tag nix, as decided for age-plugin-fido2-rk. Nothing runs until that runner exists.
+            """#
+    }
+}
+
+entry "2026-10-21T00:10:10.855Z" {
+    question "Open question 8: C4 reads the retired list as TOML `[[entry]]` rows, as Nihil does; the age-plugin-fido2-rk spec keeps a plain text file. When the age spec adopts C4:"
+    chosen "Age spec converts"
+    option "Age spec converts" recommended=#true {
+        description "The age spec moves its list to docs/data/retired.toml, rendered as a data table like Nihil's. One format for every book."
+    }
+    option "C4 reads both" {
+        description "C4 also accepts a text file of one identifier per line, so the age spec keeps its file."
+    }
+    quote O-38fd1d class=Selected confidence=confirmed {
+        excerpt #"""
+            Age spec converts
+
+            The age spec moves its list to [...], rendered as a data table like Nihil's. One format for every book.
+            """#
+    }
+}
+
+entry "2026-10-21T00:11:44.104Z" {
+    question "Open question 13: C4 already runs, which is the point where Nihil's rule starts moving superseded requirements to a changelog. What does C4's book do with a replaced requirement or commitment?"
+    chosen "Remove while below 1.0"
+    option "Remove while below 1.0" recommended=#true {
+        description "While C4 is unstable, a replaced requirement or commitment is removed from its chapter and listed in the retired table, and its hex is never reused. Supersession through a changelog chapter begins at 1.0, so the record does not fill with churn in a tool nobody may rely on yet."
+    }
+    option "Supersede now" {
+        description "C4 runs, so the book gains a Changelog chapter now: a replaced requirement moves there with its identifier, its original text, what replaced it and the decision that did."
+    }
+    quote O-455e33 class=Selected confidence=confirmed {
+        excerpt #"""
+            Remove while below 1.0
+
+            While C4 is unstable, a replaced requirement or commitment is removed from its chapter and listed in the retired table, and its hex is never reused. Supersession through a changelog chapter begins at 1.0, so the record does not fill with churn in a tool nobody may rely on yet.
+            """#
+    }
+}
+
+entry "2026-10-21T00:12:44.679Z" {
+    text "before you continue writing, what are the language options? is there something nicer than toml that we can use?"
+    quote Q-f4b6f0 class=Stated confidence=confirmed {
+        excerpt "[...] is there something nicer than toml that we can use?"
+    }
+}
+
+entry "2026-10-21T00:18:28.374Z" {
+    text "lets go with kdl for whatever we can. if a tooling instance absolutely doesn't support kdl, then let me know and tell me the options again."
+    quote Q-247683 class=Stated confidence=confirmed {
+        excerpt "lets go with kdl for whatever we can. if a tooling instance absolutely doesn't support kdl, then let me know and tell me the options again."
+    }
+}
+
+entry "2026-10-21T00:32:03.133Z" {
+    question "Nihil's NixOS module reads its data layer, and Nix parses only TOML and JSON natively. How should Nix read a KDL data layer?"
+    chosen "c4 writes a JSON twin"
+    option "c4 writes a JSON twin" recommended=#true {
+        description "KDL stays the source. `c4 export` writes each data file's JSON form beside it, the module reads it with builtins.fromJSON, and `c4 check` fails when a twin drifts, the same pattern as the theme files. Cost: a generated, committed duplicate per table."
+    }
+    option "Import from derivation" {
+        description "Nix runs c4 at evaluation time to convert KDL to JSON, so nothing extra is committed. Cost: slower evaluation, and IFD is refused in some contexts (nixpkgs, Hydra, --no-allow-import-from-derivation)."
+    }
+    option "Nihil keeps TOML data" {
+        description "C4 reads both TOML and KDL data files; Nihil's data layer stays TOML because Nix must read it, while its corpus moves to KDL."
+    }
+    option "KDL parser in Nix" {
+        description "Parse KDL in pure Nix. I know of no mature one, so this means writing and maintaining one: a sizable side project."
+    }
+    quote O-25bce9 class=Selected confidence=confirmed {
+        excerpt #"""
+            c4 writes a JSON twin
+
+            KDL stays the source. `c4 export` writes each data file's JSON form beside it, the module reads it with builtins.fromJSON, and `c4 check` fails when a twin drifts, the same pattern as the theme files. Cost: a generated, committed duplicate per table.
+            """#
+    }
+}
+
+entry "2026-10-21T00:32:47.428Z" {
+    question "JSON has no comment syntax, so the generated JSON twins can't start with an SPDX block. How are they licensed?"
+    chosen "Exempt as generated"
+    option "Exempt as generated" recommended=#true {
+        description "Treated like flake.lock and Cargo.lock: marked linguist-generated in .gitattributes and exempt from the SPDX rule. Their license is their KDL source's, whose header they are generated from."
+    }
+    option "REUSE.toml annotation" {
+        description "A REUSE.toml at the repository root annotates docs/data/*.json with the license and holders, the REUSE standard's way of licensing files that cannot hold a comment."
+    }
+    option "A license field inside" {
+        description #"Each twin carries "spdx": {"license": …, "copyright": […]} as data, copied from its KDL source's header. Nix consumers ignore the field."#
+    }
+    quote O-2280a7 class=Selected confidence=confirmed {
+        excerpt #"""
+            Exempt as generated
+
+            Treated like flake.lock and Cargo.lock: marked linguist-generated in .gitattributes and exempt from the SPDX rule. Their license is their KDL source's, whose header they are generated from.
+            """#
+    }
+}
+
+entry "2026-10-21T23:56:13.285Z" {
+    question "Data layer and Nix: which statements do you confirm? Anything left unselected stays pending."
+    chosen "Data file format" "Provenance and cells" "Flake outputs"
+    text "Two tweaks: quote blocks shouldn't be underlined unless a given piece of text is a link; and lists shouldn't be separated by plain commas—we should have a cleaner separator."
+    option "Data file format" {
+        description "A data file is `<name>.kdl` in the data directory `c4.kdl` names. `columns` names each row's keys in display order, and each `entry` is a row. `title`, `description` and `headers` are optional, and `headers` defaults to `columns`. A row's value is a property where it is short, or a child node whose arguments are the value where it is long or a list. A child with one argument is a single value unless it is marked `(list)`, so a one-item list stays a list. Values keep their KDL types: strings, integers, floats, booleans and `#null`."
+    }
+    option "Provenance and cells" {
+        description "Every data file carries a `provenance` node naming, as its only argument, the corpus key the enumeration rests on: `Q-` or `O-` for a decision quoted, `D-` for one derived. The table renders with that provenance between its description and its rows. A cell renders as written, with `|` escaped and line breaks joined. A list renders comma-separated. A cell is authored markdown rather than quoted text, so angle brackets belong in backticks."
+    }
+    option "Flake outputs" {
+        description #"`packages.c4` builds both `c4` and `mdbook-c4` from one Rust crate depending on `kdl`, `serde` and `serde_json`, and on `toml` only to read the files `c4 migrate` converts. `lib.mkBook { pkgs, pname, src, book ? "docs" }` builds a book with mdBook and `mdbook-c4`, and fails the build on any mdBook warning, because a warning means the page renders wrong. `checks` builds C4 and runs its tests, runs clippy with warnings denied, checks Rust and Nix formatting and `ci.sh`, builds this book, and runs `c4 check` on it."#
+    }
+    quote Q-9e81cb class=Stated confidence=confirmed {
+        excerpt "[...] quote blocks shouldn't be underlined unless a given piece of text is a link; [...]"
+    }
+    quote Q-0af705 class=Stated confidence=confirmed {
+        excerpt "[...] lists shouldn't be separated by plain commas—we should have a cleaner separator."
+    }
+}
+
+entry "2026-10-21T23:57:53.656Z" {
+    question "Which separator should a list in a data-table cell render with?"
+    chosen "Middle dot"
+    option "Middle dot" {
+        description #"Items joined by " · ", the separator attribution lines already use: `ENOENT · EACCES · EPERM`."#
+    }
+    option "One per line" {
+        description "Each item on its own line within the cell, so long items never run together. Taller rows."
+    }
+    option "Bulleted" {
+        description "Each item on its own line with a bullet, like a small list inside the cell. Tallest rows, clearest for long items."
+    }
+    option "Slash" {
+        description #"Items joined by " / ": compact, but a slash also appears inside paths and units."#
+    }
+    quote O-500aca class=Selected confidence=confirmed {
+        excerpt #"""
+            Middle dot
+
+            Items joined by " · ", the separator attribution lines already use: `ENOENT · EACCES · EPERM`.
+            """#
+    }
+}
+
+entry "2026-10-22T00:12:33.952Z" {
+    text "don't record the archive paths in claude.md"
+    quote Q-293274 class=Stated confidence=confirmed {
+        excerpt "don't record the archive paths in claude.md"
+    }
+}
+
+entry "2026-10-22T00:14:01.205Z" {
+    text "in a quote its fine, but it should always be cut"
+    quote Q-a73549 class=Stated confidence=confirmed {
+        excerpt "in a quote its fine, but it should always be cut"
+    }
+}
+
+entry "2026-10-22T06:04:10.034Z" {
+    question "Rename C4? (All of these are free in nixpkgs. I ruled out Dicta: in law, obiter dicta are the non-binding remarks, the opposite of what these quotes do.)"
+    chosen "Acta"
+    option "Acta" recommended=#true {
+        description "Latin for the official record of what was done and decided (acta senatus: the Roman senate's minutes). Short and Latin like Nihil: `acta check`, `mdbook-acta`, `acta.kdl`. Its only notable collision is ACTA, a 2011 trade agreement."
+    }
+    option "Hansard" {
+        description "The verbatim record of parliamentary debate, corrected for mechanics and never for meaning, which is exactly the excerpt rule C4 enforces (Nihil already calls it the Hansard rule). The most precise metaphor, but British in flavor, and it's the name of real parliaments' official records."
+    }
+    option "Provenant" {
+        description #"Your own word ("quoting & provenant decisions"). It says what the tool is about, but at least one company in the verifiable-credentials space uses the name."#
+    }
+    option "Keep C4" {
+        description "Keep the name and accept the collision with the explosive (and with the C4 architecture-diagram model)."
+    }
+    quote O-e5e4e0 class=Selected confidence=confirmed {
+        excerpt #"""
+            Acta
+
+            Latin for the official record of what was done and decided (acta senatus: the Roman senate's minutes). Short and Latin like Nihil: `acta check`, `mdbook-acta`, `acta.kdl`. Its only notable collision is ACTA, a 2011 trade agreement.
+            """#
+    }
+}
+
+entry "2026-10-22T06:06:03.602Z" {
+    question "Requirement prefix for Acta's own book, replacing C4-? (The hex is the identity, so every requirement keeps its hex and only the prefix changes. Commitments stay CM-.)"
+    chosen "A-<area>-<hex>"
+    option "AC-<area>-<hex>" recommended=#true {
+        description "Two letters, like RK- and CM-: `AC-ids-9bb350`. Short, and it reads as the name."
+    }
+    option "ACTA-<area>-<hex>" {
+        description "The full name: `ACTA-ids-9bb350`. Unmistakable, but the longest identifier in the pool."
+    }
+    option "A-<area>-<hex>" {
+        description "One letter, like Nihil's N-: `A-ids-9bb350`. Shortest, but a lone A reads like a list marker."
+    }
+    quote O-a7dbaf class=Selected confidence=confirmed {
+        excerpt #"""
+            A-<area>-<hex>
+
+            One letter, like Nihil's N-: `A-ids-9bb350`. Shortest, but a lone A reads like a list marker.
+            """#
+    }
+}
+
+entry "2026-10-22T06:12:51.855Z" {
+    text #"""
+        <!-- attach -->
+        > The introduction now says what the name means, and that Acta was first named C4 and renamed because C-4 is far better known as an explosive.
+
+        I'd rather C4 not be in the book. It's fine if my kdl entries have it—i said it—but it should be cut to [acta]. No explanation needed on the rename.
+        """#
+    fix {
+        from "I'd rather C4 not"
+        to "I'd rather [the old name] not"
+    }
+    quote Q-a3bcf0 class=Stated confidence=confirmed {
+        excerpt "[...] I'd rather [the old name] not be in the book. It's fine if my kdl entries have it—i said it—but it should be cut to [acta]. No explanation needed on the rename."
+    }
+}
+
+derived D-00d682 confidence=confirmed {
+    statement "`c4` writes corpus files itself rather than through a serializer, so the author's words sit in the file unescaped wherever KDL allows: multi-line text as an indented raw block, text holding quotes or backslashes as a raw string. A string is written in a form only after that form is proven to parse back to the same text; otherwise it is fully escaped. Every write is read back whole and compared, and a write that would not reproduce its records is refused. An existing corpus file keeps its leading comment block. A new one opens with `corpus` → `header` from `c4.kdl`, which is where a book puts its license header. Timestamps are kept as the archive wrote them. Two timestamps are the same moment when they differ only in trailing zeros of their fractional seconds."
+    time "2026-10-21T23:49:25.715Z"
+    question "Corpus files: which statements do you confirm? Anything left unselected stays pending."
+    chose "Writing"
+}
+
+derived D-08a1d4 confidence=confirmed {
+    statement "A compaction summary is not a record. It arrives as a user line, marked `isCompactSummary` or `isVisibleInTranscriptOnly`, but the assistant wrote it. An answer the harness wrote in the author's place, because they sent a message instead of answering, is not a record. A message the author typed while the assistant was working, delivered into the running turn as a queued command, is a record like any other message."
+    time "2026-10-21T23:49:25.715Z"
+    question "Archives: which statements do you confirm? Anything left unselected stays pending."
+    chose "Harness and queued lines"
+}
+
+derived D-1fa2b1 confidence=confirmed {
+    statement "`c4 add` builds the entry for the record at `--time`, with `--question` to choose among the answers of one round. It refuses a time that names no record or several. An entry already in the corpus must still be what the archive says, or `c4 add` refuses: one of the two was edited by hand. `c4 add` allocates the key from the shared pool, `O-` for Selected and `Q-` otherwise, checks the excerpt against the entry, and writes nothing if the excerpt fails. It prints the key to cite."
+    time "2026-10-21T23:49:25.715Z"
+    question "Extraction: which statements do you confirm? Anything left unselected stays pending."
+    chose "Quoting"
+}
+
+derived D-31abe2 confidence=confirmed {
+    statement "`c4 find` lists an archive's records, one line each: the timestamp, whether it is a message or an answer and to which question, and the start of what was said or picked. `--answers` and `--messages` narrow the list, and `--grep` matches case-insensitively across the question, the text and the options. `--time` narrows `c4 find` to the records whose timestamp starts with it, and `--full` prints each record whole, as a corpus entry, so an excerpt can be written against the exact text."
+    time "2026-10-21T23:49:25.715Z"
+    question "Extraction: which statements do you confirm? Anything left unselected stays pending."
+    chose "Finding"
+}
+
+derived D-46b762 confidence=confirmed {
+    statement "`c4 cut --key <key> --excerpt <file>` records an excerpt of a quotation or a derived statement, checked as Records that go stale requires. `c4 verify --corpus <name> --archive <file>` rebuilds every entry of that corpus file from the archive and compares, and confirms every derived record's accepting answer exists. It is run whenever an archive is at hand; CI has none. `--corpus` takes a bare name, resolved to `<name>.kdl` in the corpus directory, or a path. A path outside the corpus directory is refused, because nothing would ever cite it."
+    time "2026-10-21T23:49:25.715Z"
+    question "Extraction: which statements do you confirm? Anything left unselected stays pending."
+    chose "Cutting and verifying"
+}
+
+derived D-4fdc52 confidence=confirmed {
+    statement "`c4 derive` records a statement against the answer that accepted it. The answer must exist at `--time`, and where `--chose` is given, the answer must have chosen it or typed it. Where `--chose` names an offered option, the statement must be word for word that option's description, its label, both, or the question, and `c4 verify` checks the same against the archive."
+    time "2026-10-21T23:49:25.715Z"
+    question "Extraction: which statements do you confirm? Anything left unselected stays pending."
+    chose "Deriving"
+}
+
+derived D-5af5a6 confidence=confirmed {
+    statement "An archive lives outside the repository and is never committed. It holds tool output, file contents and the assistant's drafts, and only a small part of it is the author speaking. Whoever extracts asks the author for the archive's path and reads nothing else outside the repository. A path is never guessed. A record is a user line that is not marked as meta and carries a timestamp: either the author's typed message or a set of answers to a question tool. Assistant lines are never records. Text the harness wrote is skipped: slash commands and their output, command caveats, interruptions, task notifications and system reminders. None of it was written by the author. Each answered question is its own record, sharing the round's timestamp. A skipped question has no record, because skipping decided nothing. An answer that matches an offered label is a choice. Anything else is typed text. A partly written last line, normal in a live archive, is ignored rather than refused."
+    time "2026-10-21T23:49:25.715Z"
+    question "Archives: which statements do you confirm? Anything left unselected stays pending."
+    chose "What is read"
+}
+
+derived D-74ab8a confidence=confirmed {
+    statement "A heading inside a code fence starts no section, and an escaped directive cites nothing."
+    time "2026-10-21T23:49:25.715Z"
+    question "Method: which statements do you confirm? Anything left unselected stays pending."
+    chose "Sections and escapes"
+}
+
+derived D-7af610 confidence=confirmed {
+    statement "A fix's `from` appears exactly once in the text it applies to, so a fix names one place. A fix that matches nothing in its entry is refused. A Stated excerpt is matched against the author's typed words. A Selected excerpt is matched against the chosen option's label and description together, or either alone. A question tool's bare `(Recommended)` tag is not text. It is lifted into the option's `recommended` flag, so it is never quoted. A tag with words of its own, such as `(Recommended for v1)`, is reasoning, and stays in the text."
+    time "2026-10-21T23:49:25.715Z"
+    question "Method: which statements do you confirm? Anything left unselected stays pending."
+    chose "Excerpt checks"
+}
+
+derived D-8846b6 confidence=confirmed {
+    statement "The corpus is one KDL file per conversation, in the corpus directory `c4.kdl` names. A chapter never carries a quote's words; it cites the quote by key. An entry is one message or one answer, kept whole. It holds the time it was sent, the question it answered, the options offered with their recommendation flags, the labels the author chose, the author's typed text, the silent fixes that apply to it, and every quotation the book takes from it. A quotation holds its key, its class, its confidence and its excerpt. One entry can carry several quotations: a typed answer that picked an option backs a Stated quote of the typing and a Selected quote of the option. A derived record holds its key, its confidence, the statement as the author read it, the time and question of the accepting answer, the option that accepted it where one did, and, once cut, its excerpt."
+    time "2026-10-21T23:49:25.715Z"
+    question "Corpus files: which statements do you confirm? Anything left unselected stays pending."
+    chose "Records"
+}
+
+derived D-ccf5e0 confidence=confirmed {
+    statement "`c4 migrate` converts the TOML corpus and data files Nihil's tools wrote into KDL beside the originals. It converts a leading SPDX comment into a block comment and other leading comments into line comments, and writes nothing unless the KDL form parses back to the same records as the TOML."
+    time "2026-10-21T23:49:25.715Z"
+    question "Corpus files: which statements do you confirm? Anything left unselected stays pending."
+    chose "Migrating"
+}
+
+derived D-154ca9 confidence=confirmed {
+    statement #"`packages.c4` builds both `c4` and `mdbook-c4` from one Rust crate depending on `kdl`, `serde` and `serde_json`, and on `toml` only to read the files `c4 migrate` converts. `lib.mkBook { pkgs, pname, src, book ? "docs" }` builds a book with mdBook and `mdbook-c4`, and fails the build on any mdBook warning, because a warning means the page renders wrong. `checks` builds C4 and runs its tests, runs clippy with warnings denied, checks Rust and Nix formatting and `ci.sh`, builds this book, and runs `c4 check` on it."#
+    time "2026-10-21T23:56:13.285Z"
+    question "Data layer and Nix: which statements do you confirm? Anything left unselected stays pending."
+    chose "Flake outputs"
+}
+
+derived D-3c36ca confidence=confirmed {
+    statement "A requirement's statement in the index is the text after its identifier up to the next blank line. A chapter's opening sentence is the first sentence of its first paragraph, so every chapter opens with a sentence that stands alone."
+    time "2026-10-21T23:56:13.285Z"
+    question "Rendering: which statements do you confirm? Anything left unselected stays pending."
+    chose "Index text"
+}
+
+derived D-4daec6 confidence=confirmed {
+    statement "Every data file carries a `provenance` node naming, as its only argument, the corpus key the enumeration rests on: `Q-` or `O-` for a decision quoted, `D-` for one derived. The table renders with that provenance between its description and its rows. A cell renders as written, with `|` escaped and line breaks joined. A list renders comma-separated. A cell is authored markdown rather than quoted text, so angle brackets belong in backticks."
+    time "2026-10-21T23:56:13.285Z"
+    question "Data layer and Nix: which statements do you confirm? Anything left unselected stays pending."
+    chose "Provenance and cells"
+    excerpt "Every data file carries a `provenance` node naming, as its only argument, the corpus key the enumeration rests on: `Q-` or `O-` for a decision quoted, `D-` for one derived. The table renders with that provenance between its description and its rows. A cell renders as written, with `|` escaped and line breaks joined. [...] A cell is authored markdown rather than quoted text, so angle brackets belong in backticks."
+}
+
+derived D-74cf2b confidence=confirmed {
+    statement "A data file's `provenance` node names a corpus key and carries neither a quote nor a class nor a confidence of its own."
+    time "2026-10-21T23:56:13.285Z"
+    question "The check: which statements do you confirm? Anything left unselected stays pending."
+    chose "Data provenance"
+}
+
+derived D-b6c847 confidence=confirmed {
+    statement "`c4 check` reads nothing outside the repository, so CI can run it where no archive exists or ever will."
+    time "2026-10-21T23:56:13.285Z"
+    question "The check: which statements do you confirm? Anything left unselected stays pending."
+    chose "Reads only the repo"
+}
+
+derived D-bae2f0 confidence=confirmed {
+    statement "A data file is `<name>.kdl` in the data directory `c4.kdl` names. `columns` names each row's keys in display order, and each `entry` is a row. `title`, `description` and `headers` are optional, and `headers` defaults to `columns`. A row's value is a property where it is short, or a child node whose arguments are the value where it is long or a list. A child with one argument is a single value unless it is marked `(list)`, so a one-item list stays a list. Values keep their KDL types: strings, integers, floats, booleans and `#null`."
+    time "2026-10-21T23:56:13.285Z"
+    question "Data layer and Nix: which statements do you confirm? Anything left unselected stays pending."
+    chose "Data file format"
+}
+
+derived D-bf80af confidence=confirmed {
+    statement "A quotation renders as a blockquote of its excerpt, then an attribution line: an em dash, the class, the confidence and the key, separated by middle dots. Angle brackets and ampersands outside code spans are escaped, so the excerpt renders exactly as recorded. A derived statement renders as its attribution alone. The requirement beside it already says what was accepted, and the derived index shows the statement as the author read it. A key nothing defines, a data file that does not exist, or an index C4 does not keep stops the build with an error naming the chapter."
+    time "2026-10-21T23:56:13.285Z"
+    question "Rendering: which statements do you confirm? Anything left unselected stays pending."
+    chose "Quotes and errors"
+}
+
+derived D-cbfbab confidence=confirmed {
+    statement "`c4 check` refuses a quotation whose excerpt no longer matches its entry, or whose class or confidence is unknown; a key whose prefix does not fit its class, or that is defined twice; a cited key nothing defines, and a defined key nothing cites; a fix that matches nothing in its entry; an option still carrying the `(Recommended)` tag in its text; a derived record with no statement, or a cut that cuts nothing or changes a word; a quote typed into a chapter whose attribution names no source, or names a `Q-` or `O-` key that belongs in the corpus; every identifier problem in Identifiers; a definition with no provenance in its section, where `c4.kdl` requires it; and a theme file or JSON twin that differs from what renders."
+    time "2026-10-21T23:56:13.285Z"
+    question "The check: which statements do you confirm? Anything left unselected stays pending."
+    chose "What it refuses"
+}

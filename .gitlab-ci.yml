@@ -1,0 +1,71 @@
+# SPDX-License-Identifier: MIT
+# Copyright (C) 2026 Jaxxen
+
+# Jobs run on the NixIPI group runner (shell executor, tag nix). Every check is
+# a flake-pinned command, so ./ci.sh runs the same jobs locally.
+
+stages:
+  - lint
+  - test
+  - build
+
+default:
+  tags: [nix]
+  retry:
+    max: 2
+    when: [runner_system_failure]
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH
+    - if: $CI_COMMIT_TAG
+
+lint:format:
+  stage: lint
+  script:
+    - nix develop --command cargo fmt --check
+    - nix develop --command nixpkgs-fmt --check flake.nix
+
+lint:clippy:
+  stage: lint
+  script:
+    - nix develop --command cargo clippy --all-targets --locked -- -D warnings
+
+lint:shell:
+  stage: lint
+  script:
+    - nix develop --command shellcheck ci.sh
+
+lint:corpus:
+  stage: lint
+  script:
+    - nix develop --command cargo run --locked --quiet --bin acta -- check
+
+lint:flake:
+  stage: lint
+  script:
+    - nix flake check
+
+test:unit:
+  stage: test
+  script:
+    - nix develop --command cargo test --locked
+
+build:acta:
+  stage: build
+  script:
+    - nix build .#acta
+
+build:book:
+  stage: build
+  script:
+    - nix build .#book
+    - cp -rL result public
+    - chmod -R u+w public
+  artifacts:
+    paths:
+      - public
+    expire_in: 1 week

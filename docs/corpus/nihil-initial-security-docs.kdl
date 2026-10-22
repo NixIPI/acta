@@ -1,0 +1,164 @@
+/* SPDX-License-Identifier: MIT
+ * Copyright (C) 2026 Jaxxen
+ */
+
+// Decisions this book quotes, extracted from one conversation.
+// Written by `acta`; every entry is reproduced from its archive.
+
+entry "2026-09-18T02:18:24.372Z" {
+    question "Which statements in the disclosure sections carry requirement identifiers?"
+    chosen "Every commitment to a reporter"
+    text "#1 but the tag header should be C- for commitment or something"
+    option "Every commitment to a reporter" recommended=#true {
+        description "Six identifiers: the reporting channel, the response commitment, the embargo, the public record, credit, and supported versions. Each is normative on the project, each is something an outside party relies on, and each can be superseded through the Changelog like any other requirement — and it puts identifiers on statements no implementer can satisfy, which stretches what N- has meant so far."
+    }
+    option "Only what is already provisional" {
+        description "Two identifiers: the response commitment and supported versions — the statements you have already said will change. The Changelog can record exactly the amendments that are coming, and nothing else gains an ID it never needed — and the embargo and credit rules are equally binding promises left with no identity, so amending those is a silent edit."
+    }
+    option "None, as in Method generally" {
+        description "The disclosure sections carry prose and provenance but no identifiers, like the rest of Method. The identifier namespace stays exactly the set of things a conformant Nihil must do — and when the response commitment firms up, the Changelog records it in words rather than as one ID replacing another."
+    }
+    quote Q-22e1f5 class=Stated confidence=confirmed {
+        excerpt "[...] the tag header should be C- for commitment or something"
+    }
+}
+
+entry "2026-09-18T02:59:58.06Z" {
+    question "Do C- identifiers draw from the same hex pool as N- and Q-?"
+    chosen "One pool for all three"
+    option "One pool for all three" recommended=#true {
+        description "A hex is unique across requirements, commitments and corpus keys alike, so matching on the six digits alone stays unambiguous anywhere in the book — which is the reason the pool was shared with Q- in the first place. It costs nothing but a wider uniqueness scan — and the pool is drawn down by three namespaces instead of two, which matters at a scale this project will never reach."
+    }
+    option "C- draws its own pool" {
+        description "Commitments are numbered independently, so C-4f1c02 and N-model-4f1c02 may coexist. Each namespace is self-contained — and grepping a bare hex can then land on two different things, which is exactly what the shared pool was chosen to prevent."
+    }
+    quote O-8c7560 class=Selected confidence=confirmed {
+        excerpt #"""
+            One pool for all three
+
+            A hex is unique across requirements, commitments and corpus keys alike, so matching on the six digits alone stays unambiguous anywhere in the book — which is the reason the pool was shared with Q- in the first place. [...]
+            """#
+    }
+}
+
+entry "2026-09-18T02:59:58.06Z" {
+    question "Does the Requirement index (12.4, also a stub) list commitments too?"
+    text "add 12.5 and 12.6 for quote index and commitment index; 12.4 renamed to nihil requirement index"
+    option "One index, both kinds, marked" recommended=#true {
+        description "Requirements and commitments appear in the same index, each marked for what it is. One place to look up any identifier in the book — and an implementer scanning for what they must build has to read past entries that are not addressed to them."
+    }
+    option "Separate index for commitments" {
+        description "12.4 indexes requirements; the Method chapter carries its own index of commitments. Each audience gets a list with nothing extraneous in it — and a reader holding a bare identifier has to know which kind it is before they know which index to open."
+    }
+    option "Commitments are not indexed" {
+        description "The index covers requirements only, and commitments are found in the chapter that makes them. Nothing to maintain — and it makes commitments second-class exactly as they gain identifiers, which is a contradiction on the page."
+    }
+    quote Q-27e5b5 class=Stated confidence=confirmed {
+        excerpt "add 12.5 and 12.6 for quote index and commitment index; 12.4 renamed to nihil requirement index"
+    }
+}
+
+entry "2026-09-18T02:59:58.06Z" {
+    question "What shape does a commitment identifier take? The C- prefix already says what kind of statement it is, which the N- form needs an area label to do."
+    chosen "C-<6 hex>, no area"
+    text "#1 just like quote tags"
+    option "C-<6 hex>, no area" recommended=#true {
+        description "A commitment is C-4f1c02, shaped like a corpus key rather than a requirement. The prefix carries all the classification there is, and areas.toml stays what it was chosen to be — a taxonomy of the system — and if commitments ever cover more than disclosure there is no label to sort them by."
+    }
+    option "C-<area>-<6 hex>, new project area" {
+        description "Commitments read C-project-4f1c02, uniform with requirements, and areas.toml gains project for commitments the project makes rather than the system. One identifier grammar to learn and one enumeration to consult — and it widens an enumeration whose whole purpose was to describe parts of Nihil."
+    }
+    option "C-<area>-<6 hex>, its own enumeration" {
+        description "Commitments carry a label from a separate data file listing commitment areas — disclosure today, more later. The system taxonomy is untouched and commitments are still sortable — and it is a whole enumeration, with its own provenance, created to hold one word."
+    }
+    quote Q-905854 class=Stated confidence=confirmed {
+        excerpt "[...] just like quote tags"
+    }
+}
+
+entry "2026-09-18T03:11:35.331Z" {
+    question "How are 12.4, 12.5 and 12.6 produced? An index of every requirement, quote and commitment in the book is exactly the kind of thing that rots when written by hand."
+    chosen "Generated by the preprocessor"
+    option "Generated by the preprocessor" recommended=#true {
+        description "New directives render all three at build time — the quote index from the corpus, the other two from a scan of the chapters. Nothing hand-written, nothing can drift, and the same argument that put enumerations in the data layer applies unchanged — and it is real new tooling in a preprocessor that today only renders data files and quotes."
+    }
+    option "Generated by a script, committed" {
+        description "A script writes the three pages into docs/src and CI fails if re-running it changes anything. The book builds with no new preprocessor behaviour and the indexes are readable in the repository — and generated files live in git, where the next person to edit one by hand will not know they should not."
+    }
+    option "Hand-written, checked by CI" {
+        description "The pages are written like any other chapter and a lint fails when they disagree with the book. No generation machinery at all — and it is a hand-maintained index in a repository whose entire discipline is that nothing is written in two places."
+    }
+    quote O-db7e35 class=Selected confidence=confirmed {
+        excerpt #"""
+            Generated by the preprocessor
+
+            New directives render all [...] at build time [...] Nothing hand-written, nothing can drift, and the same argument that put enumerations in the data layer applies unchanged [...]
+            """#
+    }
+}
+
+entry "2026-09-18T05:25:03.032Z" {
+    question "Your opening message (2026-07-21T06:05) is a pasted project summary, not a typed answer — and its em dashes are spaced, which the quote lint reads as AI typography inside a Stated quote. Several foundational facts exist only there. How is it classified?"
+    text #"""
+        Much of what I conveyed in that message was restated later on. Use the latest information wherever possible.
+        You SHALL NOT quote (give a Q- entry to) AI content—that first message is AI content. What you *can* do is prompt the content here and ask for my confirmation on the points as you have several times already with several other things—that would be completely acceptable, and derived–confirmed would be accurate representation even of that original message.
+        """#
+    option "Stated, quoting only what passes" recommended=#true {
+        description "It is your message, so it is Stated — but sentences typeset with spaced em dashes stay out of excerpts, and the check stands unchanged. In practice that keeps the most likely AI-written sentences out of the book while the plainer ones remain quotable, with no new class and no tooling change — and which sentences may be quoted is then settled by a typography rule rather than by what they mean."
+    }
+    option "A distinct class for pasted material" {
+        description "A fourth class alongside Stated, Selected and Derived — the author's submitted document rather than their typed words — quoted verbatim and marked as such. The most honest thing a reader could be told, and it makes the distinction you already care about visible — and it touches the data layer, the theme, the checker and every document describing the three classes."
+    }
+    option "Not quotable; re-decide what is needed" {
+        description "The brief is background that started the conversation, and anything the book needs from it becomes a fresh decision. Strictest reading of the rule that every requirement traces to a decision — and the thesis chapter then has to rebuild from new answers what your opening message already said plainly."
+    }
+    quote Q-929676 class=Stated confidence=confirmed {
+        excerpt "[...] You SHALL NOT quote (give a Q- entry to) AI content—that first message is AI content. What you *can* do is prompt the content here and ask for my confirmation on the points as you have several times already with several other things—that would be completely acceptable, and derived–confirmed would be accurate representation even of that original message."
+    }
+    quote Q-78f441 class=Stated confidence=confirmed {
+        excerpt "Much of what I conveyed in that message was restated later on. Use the latest information wherever possible. [...]"
+    }
+}
+
+entry "2026-09-18T06:04:08.064Z" {
+    question "On D- keys for derived statements — what do they record, and where do they live?"
+    chosen "In the conversation's corpus file"
+    text "The corpus files already contain both my own words and options i selected from your words, so #1."
+    option "In the conversation's corpus file" recommended=#true {
+        description "A [[derived]] entry beside the quotes in the same file, recording the statement as it was put to you, its confidence, and the archive record where you confirmed it. One file per conversation as now, check proves the book cites nothing undefined, and verify can prove the confirmation really happened — and the corpus file stops being purely your own words."
+    }
+    option "A separate docs/derived tree" {
+        description "Derived statements never share a file with quotes; the corpus stays exactly what it is today. A clean line between what you said and what I inferred — and one conversation's record is then split across two stores keyed from the same hex pool."
+    }
+    option "No D- keys at all" {
+        description "The directive renders an unkeyed Derived attribution and nothing is registered. Nothing new to maintain and Derived stays exactly what the book already documents — and a derived statement then cannot be cited, indexed or superseded by identity, which is the stability you were reaching for."
+    }
+    quote Q-925711 class=Stated confidence=confirmed {
+        excerpt "The corpus files already contain both my own words and options i selected from your words, so [...]"
+    }
+}
+
+entry "2026-09-18T18:12:44.601Z" {
+    question #"The three that claimed "confirmed" were written that way without a recorded confirmation. Is that worth a rule of its own?"#
+    chosen "Yes — confidence needs a record"
+    option "Yes — confidence needs a record" recommended=#true {
+        description #"CLAUDE.md gains a rule: a confidence note of "confirmed" requires a recorded answer confirming it, and anything else is "unopposed" at best. The tooling already enforces the key; this states the reason so the next session cannot repeat it — and it is another rule in a document that already carries ten."#
+    }
+    option "No — the mandatory key is enough" {
+        description #"The D- entry cannot exist without naming the answer that accepted it, so the mechanism already makes an unrecorded "confirmed" impossible to write. Nothing more to say — and the reason lives only in the tool, where a person reading the rules will not meet it."#
+    }
+    quote O-dcdddd class=Selected confidence=confirmed {
+        excerpt #"""
+            Yes — confidence needs a record
+
+            CLAUDE.md gains a rule: a confidence note of "confirmed" requires a recorded answer confirming it, and anything else is "unopposed" at best. [...]
+            """#
+    }
+}
+
+entry "2026-09-18T19:16:21.34Z" {
+    text ##"I would further argue that citations of selected options should be in a 12.8 using O- keys. The options and a referenced "#1" should be separate from the further explanations I often put in the "Other" boxes when prompted. Q- quotes should only be human words."##
+    quote Q-c5bd48 class=Stated confidence=confirmed {
+        excerpt ##"[...] citations of selected options should be in a 12.8 using O- keys. The options and a referenced "#1" should be separate from the further explanations I often put in the "Other" boxes when prompted. Q- quotes should only be human words."##
+    }
+}

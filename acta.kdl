@@ -1,0 +1,40 @@
+/* SPDX-License-Identifier: MIT
+ * Copyright (C) 2026 Jaxxen
+ */
+
+book {
+    src "docs/src"
+    corpus "docs/corpus"
+    data "docs/data"
+}
+
+ids {
+    requirement A
+    areas corpus archive excerpt ids render data theme cli config nix project
+    commitment CM
+    retired "docs/data/retired.kdl"
+    require-provenance #true
+}
+
+quotes {
+    tight-em-dash #true
+}
+
+corpus {
+    header #"""
+        /* SPDX-License-Identifier: MIT
+         * Copyright (C) 2026 Jaxxen
+         */
+
+        // Decisions this book quotes, extracted from one conversation.
+        // Written by `acta`; every entry is reproduced from its archive.
+        """#
+    rename "C4" "Acta"
+    rename "C⁴" "Acta"
+    rename "c4" "acta"
+}
+
+theme {
+    dir "docs/theme"
+    footer "Documentation assisted by AI—fact-check from the quotes, the code and the tests. · © Jaxxen & Acta Contributors · MIT"
+}

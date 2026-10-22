@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: MIT
+# Copyright (C) 2026 Jaxxen
+
+[book]
+title = "Acta"
+description = "Specification for Acta, provenance for AI-written specifications"
+authors = ["Jaxxen"]
+language = "en"
+src = "src"
+
+[build]
+build-dir = "book"
+create-missing = false
+
+[preprocessor.acta]
+before = ["links"]
+
+[output.html]
+default-theme = "ayu"
+preferred-dark-theme = "ayu"
+additional-css = ["theme/acta.css"]
+additional-js = ["theme/acta.js"]
+git-repository-url = "https://gitlab.com/NixIPI/acta"
+git-repository-icon = "fab-gitlab"
+edit-url-template = "https://gitlab.com/NixIPI/acta/-/edit/main/docs/{path}"
+
+[output.html.search]
+enable = true
+limit-results = 30

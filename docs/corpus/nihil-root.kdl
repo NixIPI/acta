@@ -1,0 +1,107 @@
+/* SPDX-License-Identifier: MIT
+ * Copyright (C) 2026 Jaxxen
+ */
+
+// Decisions this book quotes, extracted from one conversation.
+// Written by `acta`; every entry is reproduced from its archive.
+
+entry "2026-08-31T06:26:29.509Z" {
+    question "How are normative requirements distinguished from rationale?"
+    text #"""
+        #3. Reasoning:
+
+        Human quotes will be documented; RFC 2119 statements will be derived from said quotes and resolutions in a conversation and be documented alongside. Semi-unusual style, but I think this is the type of thing we need given the AI factor.
+
+        In an example like this, you will extract every statement I've made in my exact words, use [] to fill in details when necessary, and write the documentation by converting the decisions into RFC 2119 style, quoting me, and writing the bulk details in the body of each page using all of the information you have.
+
+        One additional note: I think honesty is important here and we should have a page at the end that explains how this format of documentation is working; and in small, fine text at the bottom of each page we should have a notice of "Documentation assisted by AI—fact-check from the quotes and the code.".
+        """#
+    option "Numbered requirement blocks, rationale adjacent" recommended=#true {
+        description "Each normative statement is a numbered, quotable block; the rationale sits immediately around it in prose. Preserves what makes the current document good — every decision carries its why — while making the requirements extractable, countable and referenceable. The numbering is also the traceability scheme, for free."
+    }
+    option "RFC 2119 keywords inline" {
+        description "MUST, SHALL, SHOULD, MAY in running prose, with rationale in callouts. Lightest possible authoring burden and familiar to anyone who has read an RFC — and requirements cannot be enumerated or counted without parsing prose."
+    }
+    option "Both — numbered blocks using RFC keywords" {
+        description "Numbered blocks whose text uses MUST and SHOULD precisely. Maximum rigour and the strength of each requirement is unambiguous — and it is the heaviest authoring discipline, on a document one person is writing."
+    }
+    option "Careful prose, no formal marking" {
+        description "Write precisely and trust the reader. Fastest to author and reads best — and there is then no mechanical answer to which parts the code must conform to, which is the thing spec-first depends on."
+    }
+    quote Q-cb5a0f class=Stated confidence=confirmed {
+        excerpt "[...] Human quotes will be documented; RFC 2119 statements will be derived from said quotes and resolutions in a conversation and be documented alongside. [...]"
+    }
+    quote Q-446129 class=Stated confidence=confirmed {
+        excerpt #"[...] I think honesty is important here and we should have a page at the end that explains how this format of documentation is working; and in small, fine text at the bottom of each page we should have a notice of "Documentation assisted by AI—fact-check from the quotes and the code."."#
+    }
+}
+
+entry "2026-08-31T06:26:29.509Z" {
+    question "What form does the specification take?"
+    chosen "mdBook plus a machine-readable data layer"
+    option "mdBook plus a machine-readable data layer" recommended=#true {
+        description "Prose chapters in markdown, and every enumeration — capabilities, device classes, provision sets, limits, ctl verbs, portal modes, protocol base set, option schema — lives in TOML or JSON that both the book and the code consume. The parts most likely to drift cannot drift, because there is one copy. Nix-buildable as a derivation."
+    }
+    option "mdBook, everything in prose" {
+        description "One book, all content authored as markdown including the tables. Searchable, cross-referenced, versioned, nothing to generate — and the enumerations exist twice once code is written, which is exactly where doc and code separate first."
+    }
+    option "Plain docs tree, no build system" {
+        description "Numbered markdown files in docs/, read on GitHub. Zero tooling, zero build step, works in any editor — and no search, no cross-reference checking, and a 4000-line specification with no navigation."
+    }
+    option "Single file, as now" {
+        description "Keep DESIGN.md and grow it. Nothing to set up and everything is in one place — and r3 is already four times r2's length, which is past the point a single file is navigable."
+    }
+    quote O-f785ab class=Selected confidence=confirmed {
+        excerpt #"""
+            mdBook plus a machine-readable data layer
+
+            Prose chapters in markdown, and every enumeration — capabilities, device classes, provision sets, limits, ctl verbs, portal modes, protocol base set, option schema — lives in TOML or JSON that both the book and the code consume. The parts most likely to drift cannot drift, because there is one copy. Nix-buildable as a derivation.
+            """#
+    }
+}
+
+entry "2026-08-31T06:41:20.053Z" {
+    question "How is provenance marked, given three different classes of decision?"
+    chosen "Three markers, plus a confidence note"
+    text #"""
+        #4 for maximum accuracy and hallucination resistance. A PR that has poorly-documented spec updates and quotes and contains changes that aren't clearly AI vs human is just a PR that needs fixing.
+
+        CLAUDE.md should of course have the invariables we've been defining here very explicitly lain out in such a way that any Claude, regardless of the existing context, knows what to do, how to do it right, and how not to do things.
+        """#
+    option "Three markers: Stated, Selected, Derived" recommended=#true {
+        description "Stated quotes your words verbatim. Selected quotes the option text and attributes it as authored by the assistant, chosen by you. Derived marks what was inferred and accepted without explicit ratification. Honest about which is which, and a reader can weight them differently — which is the whole point of showing provenance at all."
+    }
+    option "Two: Stated and Derived" {
+        description "Your words versus everything else. Simpler to author and to read, and the distinction that matters most is preserved — and selecting from options is a real decision that reads as merely derived, which understates your authorship."
+    }
+    option "Stated only, elsewhere silent" {
+        description "Quote your words where they exist; requirements with no quote simply carry none. No taxonomy to maintain and no misattribution possible — and most requirements then have no visible provenance, so the format's central promise applies to a minority of the document."
+    }
+    option "Three markers, plus a confidence note" {
+        description "The three classes, and Derived requirements additionally note whether they were explicitly confirmed or accepted by silence. Maximum precision about what you actually agreed to — and it is a fourth axis on every requirement."
+    }
+    quote O-ab78a9 class=Selected confidence=confirmed {
+        excerpt #"""
+            Three markers, plus a confidence note
+
+            The three classes, and Derived requirements additionally note whether they were explicitly confirmed or accepted by silence. Maximum precision about what you actually agreed to — and it is a fourth axis on every requirement.
+            """#
+    }
+}
+
+entry "2026-08-31T07:27:43.21Z" {
+    question "What is the area taxonomy? It is baked into every ID forever, so coarser is safer."
+    text "Post-v1 there's going to be more and more types of parts of Nihil. v1.1 alone introduces several, and future versions will continue to introduce them. Sometimes a committer may misname their tag as well. So here's my thought—the hex is the source of truth, the type is editable and purely for recognizability."
+    option "Nine coarse areas" recommended=#true {
+        description "model, config, isolation, provision, session, shell, render, lifecycle, system. Broad enough that chapters can be reorganised without an ID lying about where its requirement lives, specific enough that N-provision-94fd30 tells you something. Nine is small enough to hold in your head."
+    }
+    option "Fourteen areas matching chapters" {
+        description "One area per chapter — threat, policy, tiers, namespaces, paths, devices, portals, layout, zoom, widgets, renderer, lock, control, prerequisites. IDs point almost exactly at their chapter — and merging or splitting a chapter later leaves IDs permanently mislabelled."
+    }
+    option "Five very coarse areas" {
+        description "model, policy, runtime, interface, system. Almost impossible to get wrong and the taxonomy will never need revising — and the area carries so little information that IDs are effectively opaque, which is most of the reason to include it."
+    }
+    quote Q-9f5298 class=Stated confidence=confirmed {
+        excerpt "[...] the hex is the source of truth, the type is editable and purely for recognizability."
+    }
+}

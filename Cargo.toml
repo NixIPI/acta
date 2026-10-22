@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: MIT
+# Copyright (C) 2026 Jaxxen
+
+[package]
+name = "acta"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Provenance for AI-written specifications"
+repository = "https://gitlab.com/NixIPI/acta"
+publish = false
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+kdl = { version = "6", default-features = false }
+toml = "0.8"

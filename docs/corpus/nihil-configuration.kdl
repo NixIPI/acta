@@ -1,0 +1,55 @@
+/* SPDX-License-Identifier: MIT
+ * Copyright (C) 2026 Jaxxen
+ */
+
+// Decisions this book quotes, extracted from one conversation.
+// Written by `acta`; every entry is reproduced from its archive.
+
+entry "2026-09-25T17:16:26.423Z" {
+    question "You removed N-model-f694bd without a Changelog entry because Nihil is not yet executable. CLAUDE.md rule 11 currently has no design-phase exception. Is this a standing rule?"
+    chosen "Standing rule, retired identifiers still listed"
+    option "Standing rule until Nihil first runs" recommended=#true {
+        description "Until Nihil first runs, a replaced requirement is removed rather than superseded and the Changelog stays empty; CLAUDE.md and the Method chapter record the rule and the milestone that ends it. Design-phase revision leaves no clutter — and a removed identifier then has no record outside git history, so nothing but the odds of a random draw keeps its hex from being reused."
+    }
+    option "Standing rule, retired identifiers still listed" {
+        description "As above, plus every removed identifier is listed in the data layer so the lint refuses to allocate it again. A clean book and an enforceable never-reuse rule — and a list of identifiers that mean nothing, kept only so nothing reuses them."
+    }
+    option "This case only" {
+        description "f694bd was a factual error in its reasoning rather than a changed decision, so it is removed; a requirement replaced because a decision changed still goes to the Changelog as rule 11 says. The rule stays as written — and the next design-phase revision raises the same question again, with a line between error and change to draw each time."
+    }
+    quote O-c27f52 class=Selected confidence=confirmed {
+        excerpt #"""
+            Standing rule, retired identifiers still listed
+
+            As above, plus every removed identifier is listed in the data layer so the lint refuses to allocate it again. A clean book and an enforceable never-reuse rule — and a list of identifiers that mean nothing, kept only so nothing reuses them.
+            """#
+    }
+}
+
+entry "2026-09-26T02:24:05.606Z" {
+    text "D-1bac7b's statement should have either a [...] or some indicator showing that only part is true, otherwise it's just false documentation."
+    quote Q-e92e90 class=Stated confidence=confirmed {
+        excerpt "D-1bac7b's statement should have either a [...] or some indicator showing that only part is true, otherwise it's just false documentation."
+    }
+}
+
+entry "2026-09-26T02:56:24.327Z" {
+    question "Five cited records display text that is now false or stale: D-6c6d18, O-3ec35a, O-dbd02e, O-83c864 and O-db7e35. How are they handled?"
+    chosen "Cut them as D-1bac7b was"
+    option "Cut them as D-1bac7b was" recommended=#true {
+        description "nihil-corpus cut extends to quotations, and each record shows an excerpt with the dead part marked [...], checked against the recorded text; derived excerpts keep the index note saying the cut is a correction. The words recorded never change — and a cut in an option quote looks exactly like a cut for length, since only the Derived index carries the note."
+    }
+    option "Cut, and mark corrections everywhere" {
+        description "As above, and every excerpt cut for correction rather than length carries a visible indicator wherever it renders, quotes included, so a reader always knows which cuts are corrections. Nothing is ambiguous — and it is a second kind of cut mark to define, render and check."
+    }
+    option "Leave them, let the prose correct" {
+        description "Records display as recorded, and the surrounding prose says what changed, as trust classes already does for subjects. The quote stays whole as evidence of what was chosen — and the index pages show the stale text with no prose beside it."
+    }
+    quote O-35494c class=Selected confidence=confirmed {
+        excerpt #"""
+            Cut them as D-1bac7b was
+
+            nihil-corpus cut extends to quotations, and each record shows an excerpt with the dead part marked [...], checked against the recorded text; derived excerpts keep the index note saying the cut is a correction. The words recorded never change — and a cut in an option quote looks exactly like a cut for length, since only the Derived index carries the note.
+            """#
+    }
+}

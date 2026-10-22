@@ -1,0 +1,9 @@
+/* SPDX-License-Identifier: MIT
+ * Copyright (C) 2026 Jaxxen
+ */
+
+title "Retired identifiers"
+description "Every identifier removed from the book. Its hex is never allocated again."
+provenance O-c27f52
+columns identifier replaced
+headers "Identifier" "Replaced by"
