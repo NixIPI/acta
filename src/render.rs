@@ -356,11 +356,35 @@ fn listing(rows: &[Row], here: &str, heading: &str) -> String {
         out.push_str(&format!(
             "| [`{id}`]({}#{id}) | {} | [{chapter}]({}) |\n",
             relative(here, path),
-            escape(statement),
+            escape(&unlinked(statement)),
             relative(here, path)
         ));
     }
     out.push('\n');
+    out
+}
+
+/// A statement's links reduced to their text: a chapter's relative links do
+/// not resolve from the index.
+fn unlinked(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(open) = rest.find('[') {
+        let after = &rest[open + 1..];
+        let Some(close) = after.find("](") else { break };
+        let Some(end) = after[close + 2..].find(')') else {
+            break;
+        };
+        if after[..close].contains('[') {
+            out.push_str(&rest[..=open]);
+            rest = after;
+            continue;
+        }
+        out.push_str(&rest[..open]);
+        out.push_str(&after[..close]);
+        rest = &after[close + 2 + end + 1..];
+    }
+    out.push_str(rest);
     out
 }
 
@@ -563,6 +587,14 @@ mod tests {
                 &renames
             ),
             "make [Acta] now; `[acta] check`, mdbook-[acta] and [acta].kdl, not C42 or abc4"
+        );
+    }
+
+    #[test]
+    fn index_statements_drop_links() {
+        assert_eq!(
+            unlinked("see [Device selection](device-selection.md) and [x](a.md#b), [not a link]"),
+            "see Device selection and x, [not a link]"
         );
     }
 
