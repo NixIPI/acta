@@ -161,6 +161,14 @@ fn walk(
                 tokens.get(index + 1),
                 Some(Token::Bracket(_)) | Some(Token::Elision)
             );
+            let after_mark = index > 0
+                && matches!(
+                    tokens.get(index - 1),
+                    Some(Token::Bracket(_)) | Some(Token::Elision)
+                );
+            if text.trim().is_empty() && (beside_mark || after_mark) {
+                return walk(tokens, index + 1, source, pos, skip, slack, furthest);
+            }
             let mut wanted = vec![text.clone()];
             if slack || skip {
                 wanted.push(text.trim_start().to_string());
@@ -292,6 +300,15 @@ mod tests {
     fn a_bracket_may_be_the_entrys_own_text() {
         let source = "pick [X] here";
         assert!(check("pick [X] here", source).is_ok());
+    }
+
+    #[test]
+    fn space_between_marks_covers_nothing() {
+        let source = "Q#9: C\n\nYes to the 3.";
+        assert!(check("Q#9: C [, the counter prefix] [...]", source).is_ok());
+        let source = "> quoted\n\nyes";
+        assert!(check("[...] yes [, add discovery]", source).is_ok());
+        assert!(check("[...] [Add discovery:] yes", source).is_ok());
     }
 
     #[test]

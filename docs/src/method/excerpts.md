@@ -56,6 +56,12 @@ It is lifted into the option's `recommended` flag, so it is never quoted. A tag
 with words of its own, such as `(Recommended for v1)`, is reasoning, and stays
 in the text.
 
+{{#derived D-2c4811}}
+
+**A-excerpt-64ff15** — The space beside a mark is the excerpt's own. A cut or a
+bracket may have spaces around it whatever the entry has there, and spaces
+between two marks cover nothing.
+
 ## Superseded names
 
 {{#quote Q-a3bcf0}}

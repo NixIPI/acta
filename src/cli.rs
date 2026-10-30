@@ -115,6 +115,7 @@ fn config(flags: &Flags) -> Result<Config, String> {
 fn corpus_path(config: &Config, flags: &Flags) -> Result<PathBuf, String> {
     let given = flags.need("corpus")?;
     let dir = config.corpus_dir();
+    std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     let path = if given.contains('/') || given.ends_with(".kdl") {
         std::env::current_dir()
             .map_err(|e| format!("current directory: {e}"))?

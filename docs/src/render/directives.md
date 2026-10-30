@@ -73,7 +73,7 @@ its identifier up to the next blank line. A chapter's opening sentence is the
 first sentence of its first paragraph, so every chapter opens with a sentence
 that stands alone.
 
-<!-- provenance pending: put to the author with the age spec's first round -->
+{{#derived D-eb3090}}
 
-**A-render-??????** — A link in an index statement shows as its text, because a
+**A-render-5f4535** — A link in an index statement shows as its text, because a
 chapter's relative links do not resolve from the index.

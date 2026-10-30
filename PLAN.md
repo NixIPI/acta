@@ -65,3 +65,4 @@ Each step is outward-facing and is confirmed with the author first.
 - Point `SECURITY.md` and the disclosure chapter to the shared security policy
   once it is published on jaxxen.dev.
 - Drop the `toml` dependency once Nihil has migrated.
+- acta-mcp, the next iteration of Acta.

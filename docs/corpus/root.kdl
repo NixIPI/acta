@@ -897,3 +897,17 @@ derived D-cbfbab confidence=confirmed {
     question "The check: which statements do you confirm? Anything left unselected stays pending."
     chose "What it refuses"
 }
+
+derived D-2c4811 confidence=confirmed {
+    statement "The space beside a mark is the excerpt's own. A cut or a bracket may have spaces around it whatever the entry has there, and spaces between two marks cover nothing."
+    time "2026-10-23T03:09:43.716Z"
+    question "Acta: which statements do you confirm? Anything left unselected stays pending."
+    chose "Space beside marks"
+}
+
+derived D-eb3090 confidence=confirmed {
+    statement "A link in an index statement shows as its text, because a chapter's relative links do not resolve from the index."
+    time "2026-10-23T03:09:43.716Z"
+    question "Acta: which statements do you confirm? Anything left unselected stays pending."
+    chose "Index links"
+}
