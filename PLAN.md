@@ -34,7 +34,8 @@ NixIPI-Spec, in this order:
 2. Acta's book, then Nihil's, into NixIPI-Spec. Nihil's corpus and data layer
    are migrated to KDL on the way, and Acta then drops its `toml` dependency and
    `acta migrate`, before NixIPI-Spec's first commit.
-3. NixIPI-Spec on GitLab.
+3. NixIPI-Spec on GitLab. Like Acta, and Nihil once hosted, it runs no GitLab
+   pipeline until the NixIPI group runner exists; `./ci.sh` runs its jobs.
 4. Acta's repository, then Nihil's, drop their books and take NixIPI-Spec as an
    input.
 
@@ -56,7 +57,10 @@ Each step is outward-facing and is confirmed with the author first.
 3. `gh repo create NixIPI/acta`: description pointing to GitLab; issues, wiki
    and Actions off; Dependabot alerts and private vulnerability reporting on.
 4. GitLab push mirror with a fine-grained GitHub token; record its expiry here.
-5. The NixIPI group runner, shared with the other NixIPI projects.
+5. The NixIPI group runner, shared with the other NixIPI projects. Until it
+   exists, `.gitlab-ci.yml` creates no pipeline (`workflow` → `when: never`).
+   Then its rules come back: merge-request pipelines, branch pipelines unless a
+   merge request is open, and tag pipelines.
 
 ## Adoption
 

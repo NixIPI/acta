@@ -152,6 +152,34 @@ entry "2026-10-31T16:57:38.967Z" {
     }
 }
 
+entry "2026-10-31T17:21:00.461Z" {
+    question "For how long should GitLab run no pipeline for Acta?"
+    chosen "Until the runner exists"
+    option "Until the runner exists" recommended=#true {
+        description "GitLab runs no pipeline for Acta until the NixIPI group runner exists. `.gitlab-ci.yml` keeps every job, and `./ci.sh` runs them locally; once the runner exists, pipelines run on it again."
+    }
+    option "Local only, for good" {
+        description "GitLab runs no pipeline for Acta. `.gitlab-ci.yml` keeps every job only so that `./ci.sh` can run them locally."
+    }
+    quote O-84bfdd class=Selected confidence=confirmed {
+        excerpt "GitLab runs no pipeline for Acta until the NixIPI group runner exists. `.gitlab-ci.yml` keeps every job, and `./ci.sh` runs them locally; once the runner exists, pipelines run on it again."
+    }
+}
+
+entry "2026-10-31T17:21:00.461Z" {
+    question "How should pipelines be stopped?"
+    chosen "A workflow rule"
+    option "A workflow rule" recommended=#true {
+        description "The pipeline file's `workflow` rules create no pipeline, so the jobs stay in the repository and nothing in GitLab's settings changes."
+    }
+    option "GitLab setting" {
+        description "You turn CI/CD off in the project's settings, and the pipeline file stays as it is."
+    }
+    quote O-3bfb44 class=Selected confidence=confirmed {
+        excerpt "The pipeline file's `workflow` rules create no pipeline, so the jobs stay in the repository and nothing in GitLab's settings changes."
+    }
+}
+
 derived D-3cee1f confidence=confirmed {
     statement "Acta writes no license of its own choosing. A theme file opens with its book's `theme` → `header` from `acta.kdl`, as a corpus file opens with `corpus` → `header`, and with no header where none is set. Acta's theme sources are dedicated to the public domain under CC0 1.0, so a book may carry them under any terms; the rest of Acta's code stays MIT."
     time "2026-10-30T23:28:55.798Z"

@@ -20,6 +20,22 @@ locally, reading each job's script from `.gitlab-ci.yml` so the list lives in
 one place. A pipeline that differs from `origin/main` is shown and confirmed
 before it runs.
 
-**A-project-1700e5** — Jobs run on the NixIPI group runner, a shell executor
-tagged `nix`. When NixIPI's shared infrastructure flake exists, Acta takes its
-pipeline from there.
+## Until the runner exists
+
+{{#quote O-6b06ea}}
+
+{{#quote O-c81a13}}
+
+{{#quote O-84bfdd}}
+
+{{#quote O-3bfb44}}
+
+**A-project-8a8b9c** — Jobs are for the NixIPI group runner, a shell executor
+tagged `nix`. Until it exists, GitLab runs no pipeline for Acta: the pipeline's
+`workflow` rules create none, `.gitlab-ci.yml` keeps every job, and `./ci.sh`
+runs them locally. Once the runner exists, pipelines run on it again. When
+NixIPI's shared infrastructure flake exists, Acta takes its pipeline from there.
+
+A pipeline nothing can run fails every push. Keeping the jobs in the file keeps
+`./ci.sh` and the pipeline one list, so turning pipelines back on changes only
+the `workflow` rules.

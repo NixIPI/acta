@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: MIT
 # Copyright (C) 2026 Jaxxen
 
-# Jobs run on the NixIPI group runner (shell executor, tag nix). Every check is
-# a flake-pinned command, so ./ci.sh runs the same jobs locally.
+# Jobs are for the NixIPI group runner (shell executor, tag nix). Until it
+# exists, GitLab runs no pipeline. Every check is a flake-pinned command, so
+# ./ci.sh runs the same jobs locally.
 
 stages:
   - lint
@@ -17,11 +18,7 @@ default:
 
 workflow:
   rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
-      when: never
-    - if: $CI_COMMIT_BRANCH
-    - if: $CI_COMMIT_TAG
+    - when: never
 
 lint:format:
   stage: lint
