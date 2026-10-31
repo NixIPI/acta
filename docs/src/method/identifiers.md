@@ -25,10 +25,6 @@ is never reused. The area label is mutable and decorative: an identifier whose
 label differs from its definition's is the same requirement with a stale label,
 and `acta check` reports it so it can be repaired.
 
-**A-ids-b302a5** — A definition is the identifier in bold at the start of a
-line. Every other occurrence is a reference, and a reference names something the
-book defines.
-
 **A-ids-4a3c84** — Where `acta.kdl` lists areas, a definition's area is one of
 them.
 
@@ -61,6 +57,26 @@ and no two kinds of identifier share one. `Q-`, `O-` and `D-` are fixed by Acta.
 
 This book's requirements are `A-<area>-<hex>` and its commitments `CM-<hex>`.
 Nihil keeps `N-` and `C-`.
+
+## Across books
+
+{{#quote O-111a48}}
+
+{{#quote O-5bf3a2}}
+
+**A-ids-e92aa2** — A definition is the identifier in bold at the start of a
+line. Every other occurrence is a reference, and a reference names something a
+book in the repository defines.
+
+**A-ids-77827e** — Every identifier and corpus key in a repository draws from
+one pool, whichever book it belongs to, so no hex repeats across books and a
+hex retired by any book is never allocated again.
+
+**A-ids-dc6898** — Two books may use the same requirement or commitment prefix.
+A reference resolves by its hex alone, so a shared prefix is never ambiguous.
+
+Nihil and the age-plugin-fido2-rk specification both write commitments as `C-`,
+and keep doing so in one repository.
 
 ## Every definition carries provenance
 

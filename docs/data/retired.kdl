@@ -7,3 +7,6 @@ description "Every identifier removed from the book. Its hex is never allocated 
 provenance O-c27f52
 columns identifier replaced
 headers "Identifier" "Replaced by"
+entry identifier="A-ids-b302a5" replaced="A-ids-e92aa2"
+entry identifier="A-project-fd4e2d" replaced="A-project-7f6b52"
+entry identifier="A-nix-376f37" replaced="A-nix-47ff9d"

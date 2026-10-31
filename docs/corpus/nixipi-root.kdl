@@ -1,0 +1,223 @@
+/* SPDX-License-Identifier: MIT
+ * Copyright (C) 2026 Jaxxen
+ */
+
+// Decisions this book quotes, extracted from one conversation.
+// Written by `acta`; every entry is reproduced from its archive.
+
+entry "2026-10-30T22:06:25.703Z" {
+    question "How does one repository declare several books?"
+    chosen "One acta.kdl, many books"
+    option "One acta.kdl, many books" recommended=#true {
+        description "A repository has one `acta.kdl` at its root. Each `book` node names a book and sets its own chapters, data directory, identifier prefixes, areas, retired list and footer; settings outside the `book` nodes apply to every book."
+    }
+    option "One acta.kdl per book" {
+        description "Each book directory has its own `acta.kdl`, found by walking up from where a command starts, and a root `acta.kdl` holds what the books share."
+    }
+    quote O-d7bb97 class=Selected confidence=confirmed {
+        excerpt "A repository has one `acta.kdl` at its root. Each `book` node names a book and sets its own chapters, data directory, identifier prefixes, areas, retired list and footer; settings outside the `book` nodes apply to every book."
+    }
+}
+
+entry "2026-10-30T22:06:25.703Z" {
+    question "Identifiers across books: one pool, and must prefixes differ? Nihil and the age spec both use `C-` for commitments today, so unique prefixes would rename one of them; the age spec is unreleased and cheaper to change."
+    chosen "One pool, shared prefixes"
+    option "One pool, unique prefixes" recommended=#true {
+        description "Every identifier and corpus key in the repository draws from one pool, so no hex repeats across books. No two books share a requirement or commitment prefix, so a prefix names its book."
+    }
+    option "One pool, shared prefixes" {
+        description "Every identifier and corpus key in the repository draws from one pool, so no hex repeats across books and a reference resolves by its hex alone. Two books may use the same prefix."
+    }
+    quote O-111a48 class=Selected confidence=confirmed {
+        excerpt "Every identifier and corpus key in the repository draws from one pool, so no hex repeats across books and a reference resolves by its hex alone. Two books may use the same prefix."
+    }
+}
+
+entry "2026-10-30T22:06:25.703Z" {
+    question "May a book reference what another book defines? A shared core will need it, and the age plugin and Nihil's defense-in-depth idea already touch."
+    chosen "Allowed, linked"
+    option "Allowed, linked" recommended=#true {
+        description "A chapter may reference an identifier another book in the repository defines, and cite a corpus key another book cites. The reference renders as a link into the other book, which is published beside it, and `acta check` resolves it across the repository."
+    }
+    option "Not yet" {
+        description "A book references only its own definitions until a shared core exists, and the check refuses a reference into another book."
+    }
+    quote O-5bf3a2 class=Selected confidence=confirmed {
+        excerpt "A chapter may reference an identifier another book in the repository defines, and cite a corpus key another book cites. The reference renders as a link into the other book, which is published beside it, and `acta check` resolves it across the repository."
+    }
+}
+
+entry "2026-10-30T22:06:25.703Z" {
+    question "One corpus for the repository, or one per book? (This session alone decided things for all three books.)"
+    chosen "One corpus"
+    option "One corpus" recommended=#true {
+        description "A repository has one corpus directory, one file per conversation, shared by every book. An entry is cited by whichever books quote it, and the check requires every entry to be cited by at least one."
+    }
+    option "One per book" {
+        description "Each book keeps its own corpus directory, and a decision two books quote is copied into each with `acta import`, keys unchanged."
+    }
+    quote O-59e3c7 class=Selected confidence=confirmed {
+        excerpt "A repository has one corpus directory, one file per conversation, shared by every book. An entry is cited by whichever books quote it, and the check requires every entry to be cited by at least one."
+    }
+}
+
+entry "2026-10-30T22:09:30.035Z" {
+    question "How does Nix build several books?"
+    chosen "mkBook and mkSite"
+    option "mkBook and mkSite" recommended=#true {
+        description "`lib.mkBook` builds one book named in `acta.kdl` from the repository root, so the shared corpus comes with it, and `lib.mkSite` builds every book side by side at `<site>/<book>/`, which is where links between books point."
+    }
+    option "mkSite only" {
+        description "One build renders every book together, side by side at `<site>/<book>/`; there is no build of a single book."
+    }
+    quote O-41074e class=Selected confidence=confirmed {
+        excerpt "`lib.mkBook` builds one book named in `acta.kdl` from the repository root, so the shared corpus comes with it, and `lib.mkSite` builds every book side by side at `<site>/<book>/`, which is where links between books point."
+    }
+}
+
+entry "2026-10-30T22:09:30.035Z" {
+    question "The theme files Acta writes (`acta.js`, `acta.css`) carry Acta's MIT header in every book (A-project-fd4e2d). In a CC0 repository they'd be the one MIT exception. Which should it be?"
+    chosen "CC0 theme output"
+    option "CC0 theme output" recommended=#true {
+        description "The theme files Acta writes into a book are dedicated to the public domain under CC0 1.0, so any book can carry them under its own terms. Acta's own code stays MIT."
+    }
+    option "Keep MIT" {
+        description "The theme files keep Acta's MIT header in any repository, because they are Acta's code; in NixIPI-Spec they are the one MIT exception."
+    }
+    quote O-a88644 class=Selected confidence=confirmed {
+        excerpt "The theme files Acta writes into a book are dedicated to the public domain under CC0 1.0, so any book can carry them under its own terms. Acta's own code stays MIT."
+    }
+}
+
+entry "2026-10-30T22:09:30.035Z" {
+    question "What do a book's indexes list?"
+    chosen "Per book"
+    option "Per book" recommended=#true {
+        description "Each book's indexes list its own definitions, and its quote, option and derived indexes list the keys that book cites, with the chapters in that book citing them."
+    }
+    option "Repository-wide" {
+        description "Every index lists the whole repository, each entry naming its book."
+    }
+    quote O-d7bc20 class=Selected confidence=confirmed {
+        excerpt "Each book's indexes list its own definitions, and its quote, option and derived indexes list the keys that book cites, with the chapters in that book citing them."
+    }
+}
+
+entry "2026-10-30T22:13:40.667Z" {
+    question "Acta's own repository and the age spec have one unnamed `book` node until their books move. Does that form stay valid?"
+    chosen "Unnamed stays valid"
+    option "Unnamed stays valid" recommended=#true {
+        description "A `book` node without a name is a repository's only book, so a single-book `acta.kdl` needs no change. A repository with several books names every one."
+    }
+    option "Every book named" {
+        description "Every `book` node carries a name, and existing single-book files are updated."
+    }
+    quote O-6b8618 class=Selected confidence=confirmed {
+        excerpt "A `book` node without a name is a repository's only book, so a single-book `acta.kdl` needs no change. A repository with several books names every one."
+    }
+}
+
+entry "2026-10-30T22:13:40.667Z" {
+    question "Today `acta.js` carries the footer and the book's prefixes, but each book now has its own footer. One theme for the repository, or one per book?"
+    chosen "One per book"
+    option "One theme" recommended=#true {
+        description "A repository has one theme directory. The theme styles every book's prefixes, and each page's footer is written into the page by `mdbook-acta` from its book's `footer`, not carried in the theme."
+    }
+    option "One per book" {
+        description "Each `book` node sets its own theme directory, and `acta theme` writes a pair of theme files for every book, each carrying that book's prefixes and footer."
+    }
+    quote O-5ef669 class=Selected confidence=confirmed {
+        excerpt "Each `book` node sets its own theme directory, and `acta theme` writes a pair of theme files for every book, each carrying that book's prefixes and footer."
+    }
+}
+
+entry "2026-10-30T22:53:02.789Z" {
+    text "Acta should not arbitrarily write licenses."
+    quote Q-9e1452 class=Stated confidence=confirmed {
+        excerpt "Acta should not arbitrarily write licenses."
+    }
+}
+
+entry "2026-10-31T16:57:38.967Z" {
+    question #""Acta should never write any license nor SPDX header." Today Acta writes two headers, both taken from the repository's own acta.kdl: `corpus` → `header` opens a new corpus file, and the new `theme` → `header` opens each theme file. Which do you mean?"#
+    chosen "Configured only"
+    option "No headers at all" {
+        description "Acta writes no header, configured or not. A file Acta rewrites keeps the leading comment block it already has, so the committer adds their own notice once and Acta preserves it; `corpus` → `header` and `theme` → `header` are removed, and a new file starts with none."
+    }
+    option "Configured only" {
+        description "Acta writes only a header the repository's own acta.kdl sets, as `corpus` → `header` and `theme` → `header`, and none of its own; with none set, it writes none."
+    }
+    quote O-e16ae4 class=Selected confidence=confirmed {
+        excerpt "Acta writes only a header the repository's own acta.kdl sets, as `corpus` → `header` and `theme` → `header`, and none of its own; with none set, it writes none."
+    }
+}
+
+derived D-3cee1f confidence=confirmed {
+    statement "Acta writes no license of its own choosing. A theme file opens with its book's `theme` → `header` from `acta.kdl`, as a corpus file opens with `corpus` → `header`, and with no header where none is set. Acta's theme sources are dedicated to the public domain under CC0 1.0, so a book may carry them under any terms; the rest of Acta's code stays MIT."
+    time "2026-10-30T23:28:55.798Z"
+    question "Acta writing no license of its own choosing, applied to the theme. Confirm as written?"
+    chose "Confirm"
+}
+
+derived D-031466 confidence=confirmed {
+    statement "A book's name is lowercase letters, digits and hyphens, starting with a letter. It is the book's directory in the site, and what `lib.mkBook` takes to build it."
+    time "2026-10-31T01:57:14.251Z"
+    question "Books in acta.kdl: which statements do you confirm? Anything left unselected stays pending."
+    chose "Book names"
+}
+
+derived D-0a7993 confidence=confirmed {
+    statement "`acta check`, `acta allocate`, `acta theme` and `acta export` act on every book in the repository at once. The corpus commands name no book, because the corpus is the repository's."
+    time "2026-10-31T01:57:14.251Z"
+    question "Corpus, commands, rendering and Nix: which statements do you confirm? Anything left unselected stays pending."
+    chose "Every book at once"
+}
+
+derived D-59f103 confidence=confirmed {
+    statement "A named book sets its `src` and `data`. Only an unnamed book takes the defaults, so no two books can fall back to the same directory."
+    time "2026-10-31T01:57:14.251Z"
+    question "Books in acta.kdl: which statements do you confirm? Anything left unselected stays pending."
+    chose "No shared defaults"
+}
+
+derived D-c3c5e8 confidence=confirmed {
+    statement "Where the only book is unnamed, `lib.mkSite` builds it at the site's root."
+    time "2026-10-31T01:57:14.251Z"
+    question "Corpus, commands, rendering and Nix: which statements do you confirm? Anything left unselected stays pending."
+    chose "Unnamed at the root"
+}
+
+derived D-cd4568 confidence=confirmed {
+    statement "`mdbook-acta` renders the book whose `src` is the source directory mdBook gives it."
+    time "2026-10-31T01:57:14.251Z"
+    question "Corpus, commands, rendering and Nix: which statements do you confirm? Anything left unselected stays pending."
+    chose "Which book renders"
+}
+
+derived D-dee30d confidence=confirmed {
+    statement "`ids` → `require-provenance` and `theme` → `header` sit in a book's `ids` and `theme`, so they too are set per book."
+    time "2026-10-31T01:57:14.251Z"
+    question "Books in acta.kdl: which statements do you confirm? Anything left unselected stays pending."
+    chose "Per-book settings"
+}
+
+derived D-ed6123 confidence=confirmed {
+    statement "The corpus directory is the repository's: `corpus` → `dir` names it. Where the only book is unnamed, `book` → `corpus` may name it instead, as it did before."
+    time "2026-10-31T01:57:14.251Z"
+    question "Corpus, commands, rendering and Nix: which statements do you confirm? Anything left unselected stays pending."
+    chose "Corpus directory"
+}
+
+derived D-f96eea confidence=confirmed {
+    statement "A book's mdBook configuration, `book.toml`, sits in the directory holding its `src`."
+    time "2026-10-31T01:58:12.936Z"
+    question "The book.toml statement, reworded so it plainly means mdBook's file. Confirm?"
+    chose "Confirm"
+}
+
+derived D-55e490 confidence=confirmed {
+    statement "`acta books` prints every book in the repository, one per line: its name, or `-` for an unnamed book, a tab, and the directory holding its `book.toml`, relative to the repository's root. `lib.mkBook` and `lib.mkSite` find a book's directory this way, because Nix cannot read KDL."
+    time "2026-10-31T02:15:17.991Z"
+    question "Building a book by name needs Nix to find its directory, and Nix can't read KDL, so I added a small command. Confirm as written?"
+    chose "Confirm"
+}

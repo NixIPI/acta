@@ -4,8 +4,8 @@
 
 # The check
 
-`acta check` proves from the repository alone that the book, its corpus, its
-identifiers and its theme agree.
+`acta check` proves from the repository alone that its books, its corpus, its
+identifiers and its themes agree.
 
 {{#derived D-b6c847}}
 
@@ -38,3 +38,15 @@ carries neither a quote nor a class nor a confidence of its own.
 A book that builds is not a book whose quotes were checked. The preprocessor
 renders what the corpus says and stops only at a key nothing defines, so a
 quote that has drifted from its entry renders cleanly. `acta check` is the gate.
+
+## Every book at once
+
+{{#derived D-0a7993}}
+
+**A-cli-d79edd** — `acta check`, `acta allocate`, `acta theme` and `acta export`
+act on every book in the repository at once. The corpus commands name no book,
+because the corpus is the repository's.
+
+A pool shared by every book can only be checked whole: a hex is unique or not
+across all of them, and a reference into another book resolves or not against
+that book's definitions.

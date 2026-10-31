@@ -15,25 +15,67 @@
       actaFor = pkgs: self.packages.${pkgs.stdenv.hostPlatform.system}.acta;
     in
     {
-      lib.mkBook = { pkgs, pname, src, book ? "docs" }:
-        pkgs.stdenv.mkDerivation {
-          inherit pname src;
-          version = "0";
-          nativeBuildInputs = [ pkgs.mdbook (actaFor pkgs) ];
-          buildPhase = ''
-            runHook preBuild
-            mdbook build ${book} --dest-dir "$TMPDIR/book" 2>&1 | tee mdbook.log
-            if grep -q ' WARN ' mdbook.log; then
-              echo "mdbook emitted warnings; the book must render cleanly" >&2
-              exit 1
-            fi
-            runHook postBuild
+      lib =
+        let
+          build = ''
+            render() {
+              mdbook build "$1" --dest-dir "$2" 2>&1 | tee mdbook.log
+              if grep -q ' WARN ' mdbook.log; then
+                echo "mdbook emitted warnings; the book must render cleanly" >&2
+                exit 1
+              fi
+            }
           '';
-          installPhase = ''
-            runHook preInstall
-            cp -r "$TMPDIR/book" "$out"
-            runHook postInstall
-          '';
+        in
+        {
+          mkBook = { pkgs, pname, src, book ? null }:
+            let wanted = if book == null then "-" else book; in
+            pkgs.stdenv.mkDerivation {
+              inherit pname src;
+              version = "0";
+              nativeBuildInputs = [ pkgs.mdbook (actaFor pkgs) ];
+              buildPhase = ''
+                runHook preBuild
+                ${build}
+                dir=$(acta books | awk -F '\t' -v want=${lib.escapeShellArg wanted} '$1 == want { print $2 }')
+                if [ -z "$dir" ]; then
+                  echo "acta.kdl declares no book "${lib.escapeShellArg wanted} >&2
+                  exit 1
+                fi
+                render "$dir" "$TMPDIR/book"
+                runHook postBuild
+              '';
+              installPhase = ''
+                runHook preInstall
+                cp -r "$TMPDIR/book" "$out"
+                runHook postInstall
+              '';
+            };
+
+          mkSite = { pkgs, pname, src }:
+            pkgs.stdenv.mkDerivation {
+              inherit pname src;
+              version = "0";
+              nativeBuildInputs = [ pkgs.mdbook (actaFor pkgs) ];
+              buildPhase = ''
+                runHook preBuild
+                ${build}
+                acta books > books.tsv
+                while IFS="$(printf '\t')" read -r name dir; do
+                  if [ "$name" = "-" ]; then
+                    render "$dir" "$TMPDIR/site"
+                  else
+                    render "$dir" "$TMPDIR/site/$name"
+                  fi
+                done < books.tsv
+                runHook postBuild
+              '';
+              installPhase = ''
+                runHook preInstall
+                cp -r "$TMPDIR/site" "$out"
+                runHook postInstall
+              '';
+            };
         };
 
       packages = forAllSystems (pkgs: {

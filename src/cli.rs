@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 
 use crate::archive;
 use crate::check;
-use crate::config::Config;
+use crate::config::{Config, Repository};
 use crate::corpus::{self, CLASSES, CONFIDENCES, Entry, Fix, Quotation};
 use crate::ids;
 use crate::theme;
@@ -21,7 +21,7 @@ Acta is unstable: its formats and commands change without notice. Do not rely
 on it outside its author's projects yet.
 
   check     [--root <dir>]
-            Check the book, its corpus, its identifiers and its theme against
+            Check every book, the corpus, the identifiers and the themes against
             each other. Reads only the repository.
 
   find      --archive <file> [--grep <text>] [--time <timestamp>]
@@ -58,11 +58,15 @@ on it outside its author's projects yet.
             Convert TOML corpus and data files written by Nihil's tools to KDL,
             beside the originals, proving each holds the same records.
 
+  books     [--root <dir>]
+            List every book: its name, or - for an unnamed book, a tab, and
+            the directory holding its book.toml.
+
   allocate  [--root <dir>]
             Replace every ?????? placeholder identifier with a fresh hex.
 
   theme     [--root <dir>]
-            Write acta.js and acta.css into the theme dir.
+            Write acta.js and acta.css into every book's theme dir.
 
   export    [--root <dir>]
             Write each data file's JSON twin beside it, for Nix to read, where
@@ -82,6 +86,7 @@ pub fn main(args: Vec<String>) -> i32 {
         "verify" => verify(&flags),
         "import" => import(&flags),
         "migrate" => migrate(&args[1..]),
+        "books" => books(&flags),
         "allocate" => allocate(&flags),
         "theme" => write_theme(&flags),
         "export" => export(&flags),
@@ -104,12 +109,12 @@ pub fn main(args: Vec<String>) -> i32 {
     }
 }
 
-fn config(flags: &Flags) -> Result<Config, String> {
+fn repository(flags: &Flags) -> Result<Repository, String> {
     let start = match flags.one("root") {
         Some(root) => PathBuf::from(root),
         None => std::env::current_dir().map_err(|e| format!("current directory: {e}"))?,
     };
-    Config::find(&start)
+    Repository::find(&start)
 }
 
 fn corpus_path(config: &Config, flags: &Flags) -> Result<PathBuf, String> {
@@ -138,12 +143,12 @@ fn corpus_path(config: &Config, flags: &Flags) -> Result<PathBuf, String> {
 }
 
 fn run_check(flags: &Flags) -> Result<(), String> {
-    let config = config(flags)?;
-    let report = check::run(&config)?;
+    let repository = repository(flags)?;
+    let report = check::run(&repository)?;
     for line in report.lines {
         println!("{line}");
     }
-    if config.theme_dir().is_some() {
+    if repository.books.iter().any(|b| b.theme_dir().is_some()) {
         println!("theme: ok");
     }
     Ok(())
@@ -206,8 +211,9 @@ fn find(flags: &Flags) -> Result<(), String> {
 }
 
 fn add(flags: &Flags) -> Result<(), String> {
-    let config = config(flags)?;
-    let corpus_path = corpus_path(&config, flags)?;
+    let repository = repository(flags)?;
+    let config = repository.shared();
+    let corpus_path = corpus_path(config, flags)?;
     let archive_path = flags.need("archive")?;
     let time = flags.need("time")?;
     let class = flags.need("class")?;
@@ -269,7 +275,7 @@ fn add(flags: &Flags) -> Result<(), String> {
     }
 
     let prefix = if class == "Selected" { "O" } else { "Q" };
-    let mut taken = ids::spent(&config)?;
+    let mut taken = ids::spent(&repository)?;
     let key = format!("{prefix}-{}", ids::fresh(&mut taken)?);
     let quotation = Quotation {
         key: key.clone(),
@@ -335,8 +341,9 @@ fn built(
 }
 
 fn derive(flags: &Flags) -> Result<(), String> {
-    let config = config(flags)?;
-    let corpus_path = corpus_path(&config, flags)?;
+    let repository = repository(flags)?;
+    let config = repository.shared();
+    let corpus_path = corpus_path(config, flags)?;
     let archive_path = flags.need("archive")?;
     let time = flags.need("time")?;
     let confidence = confidence(flags)?;
@@ -359,7 +366,7 @@ fn derive(flags: &Flags) -> Result<(), String> {
     }
 
     let mut file = corpus::load(&corpus_path)?;
-    let mut taken = ids::spent(&config)?;
+    let mut taken = ids::spent(&repository)?;
     let key = format!("D-{}", ids::fresh(&mut taken)?);
     file.derived.push(corpus::Derived {
         key: key.clone(),
@@ -394,8 +401,9 @@ fn unread(statement: &str, question: &str, chose: &str, options: &[corpus::Opt])
 }
 
 fn cut(flags: &Flags) -> Result<(), String> {
-    let config = config(flags)?;
-    let corpus_path = corpus_path(&config, flags)?;
+    let repository = repository(flags)?;
+    let config = repository.shared();
+    let corpus_path = corpus_path(config, flags)?;
     let key = flags.need("key")?;
     let excerpt = read_text(&flags.need("excerpt")?)?;
     let mut file = corpus::load(&corpus_path)?;
@@ -436,8 +444,9 @@ fn cut(flags: &Flags) -> Result<(), String> {
 }
 
 fn verify(flags: &Flags) -> Result<(), String> {
-    let config = config(flags)?;
-    let corpus_path = corpus_path(&config, flags)?;
+    let repository = repository(flags)?;
+    let config = repository.shared();
+    let corpus_path = corpus_path(config, flags)?;
     let archive_path = flags.need("archive")?;
     let file = corpus::load(&corpus_path)?;
     let records = archive::read(&archive_path)?;
@@ -508,8 +517,9 @@ fn verify(flags: &Flags) -> Result<(), String> {
 }
 
 fn import(flags: &Flags) -> Result<(), String> {
-    let config = config(flags)?;
-    let corpus_path = corpus_path(&config, flags)?;
+    let repository = repository(flags)?;
+    let config = repository.shared();
+    let corpus_path = corpus_path(config, flags)?;
     let source_path = PathBuf::from(flags.need("from")?);
     let keys = flags.all("key");
     if keys.is_empty() {
@@ -517,7 +527,7 @@ fn import(flags: &Flags) -> Result<(), String> {
     }
     let source = corpus::load(&source_path)?;
     let mut file = corpus::load(&corpus_path)?;
-    let taken = ids::spent(&config)?;
+    let taken = ids::spent(&repository)?;
 
     for key in &keys {
         if taken.contains(&ids::hex_of(key)) {
@@ -597,16 +607,41 @@ fn migrate(files: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+fn books(flags: &Flags) -> Result<(), String> {
+    let repository = repository(flags)?;
+    for book in &repository.books {
+        let dir = book.book_dir();
+        let shown = dir.strip_prefix(&repository.root).unwrap_or(&dir);
+        let shown = match shown.display().to_string() {
+            empty if empty.is_empty() => ".".to_string(),
+            other => other,
+        };
+        println!("{}\t{shown}", book.name.as_deref().unwrap_or("-"));
+    }
+    Ok(())
+}
+
 fn allocate(flags: &Flags) -> Result<(), String> {
-    let config = config(flags)?;
-    let count = ids::allocate(&config)?;
+    let repository = repository(flags)?;
+    let count = ids::allocate(&repository)?;
     println!("allocate: {count} identifier(s) allocated");
     Ok(())
 }
 
 fn write_theme(flags: &Flags) -> Result<(), String> {
-    let config = config(flags)?;
-    let written = theme::write(&config)?;
+    let repository = repository(flags)?;
+    let themed: Vec<&Config> = repository
+        .books
+        .iter()
+        .filter(|book| book.theme_dir().is_some())
+        .collect();
+    if themed.is_empty() {
+        return Err("acta.kdl sets no theme dir to write into".into());
+    }
+    let mut written = Vec::new();
+    for book in themed {
+        written.extend(theme::write(book)?);
+    }
     if written.is_empty() {
         println!("theme: up to date");
     }
@@ -617,18 +652,20 @@ fn write_theme(flags: &Flags) -> Result<(), String> {
 }
 
 fn export(flags: &Flags) -> Result<(), String> {
-    let config = config(flags)?;
-    if !config.data.json {
+    let repository = repository(flags)?;
+    if !repository.shared().data.json {
         return Err("acta.kdl does not turn on JSON twins (data { json #true; })".into());
     }
     let mut written = 0;
-    for file in crate::data::files(&config.data_dir()) {
-        let twin = file.with_extension("json");
-        let text = crate::data::json(&crate::data::load(&file)?);
-        if std::fs::read_to_string(&twin).ok().as_deref() != Some(text.as_str()) {
-            std::fs::write(&twin, text).map_err(|e| format!("{}: {e}", twin.display()))?;
-            println!("export: wrote {}", twin.display());
-            written += 1;
+    for book in &repository.books {
+        for file in crate::data::files(&book.data_dir()) {
+            let twin = file.with_extension("json");
+            let text = crate::data::json(&crate::data::load(&file)?);
+            if std::fs::read_to_string(&twin).ok().as_deref() != Some(text.as_str()) {
+                std::fs::write(&twin, text).map_err(|e| format!("{}: {e}", twin.display()))?;
+                println!("export: wrote {}", twin.display());
+                written += 1;
+            }
         }
     }
     if written == 0 {

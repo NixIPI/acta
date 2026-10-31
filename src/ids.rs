@@ -13,7 +13,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::io::Read as _;
 use std::path::{Path, PathBuf};
 
-use crate::config::Config;
+use crate::config::{Config, Repository};
 
 pub const PLACEHOLDER: &str = "??????";
 
@@ -64,25 +64,48 @@ impl Scan {
 
 #[derive(Debug, Clone, Default)]
 pub struct Patterns {
-    pub requirement: Option<String>,
-    pub commitment: Option<String>,
+    pub requirements: Vec<String>,
+    pub commitments: Vec<String>,
 }
 
 impl Patterns {
+    /// One book's prefixes.
     pub fn of(config: &Config) -> Patterns {
         Patterns {
-            requirement: config.ids.requirement.clone(),
-            commitment: config.ids.commitment.clone(),
+            requirements: config.ids.requirement.iter().cloned().collect(),
+            commitments: config.ids.commitment.iter().cloned().collect(),
         }
+    }
+
+    /// Every book's prefixes, so a reference into another book is seen.
+    pub fn all(repository: &Repository) -> Patterns {
+        let mut patterns = Patterns::default();
+        for book in &repository.books {
+            for (prefix, list) in [
+                (&book.ids.requirement, &mut patterns.requirements),
+                (&book.ids.commitment, &mut patterns.commitments),
+            ] {
+                if let Some(prefix) = prefix
+                    && !list.contains(prefix)
+                {
+                    list.push(prefix.clone());
+                }
+            }
+        }
+        patterns
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.requirements.is_empty() && self.commitments.is_empty()
     }
 
     /// A JavaScript-compatible regular expression matching one whole identifier.
     pub fn regex(&self) -> Option<String> {
         let mut alternatives = Vec::new();
-        if let Some(p) = &self.requirement {
+        for p in &self.requirements {
             alternatives.push(format!("{p}-[a-z0-9]+-[0-9a-f]{{6}}"));
         }
-        if let Some(p) = &self.commitment {
+        for p in &self.commitments {
             alternatives.push(format!("{p}-[0-9a-f]{{6}}"));
         }
         if alternatives.is_empty() {
@@ -134,40 +157,42 @@ fn word(b: u8) -> bool {
 
 fn hit_at(line: &str, at: usize, patterns: &Patterns) -> Option<Hit> {
     let rest = &line[at..];
-    if let Some(prefix) = &patterns.requirement
-        && let Some(after) = rest.strip_prefix(prefix.as_str())
-        && let Some(after) = after.strip_prefix('-')
-    {
-        let area: String = after
-            .chars()
-            .take_while(|c| c.is_ascii_lowercase() || c.is_ascii_digit())
-            .collect();
-        if !area.is_empty()
-            && let Some(tail) = after[area.len()..].strip_prefix('-')
+    for prefix in &patterns.requirements {
+        if let Some(after) = rest.strip_prefix(prefix.as_str())
+            && let Some(after) = after.strip_prefix('-')
+        {
+            let area: String = after
+                .chars()
+                .take_while(|c| c.is_ascii_lowercase() || c.is_ascii_digit())
+                .collect();
+            if !area.is_empty()
+                && let Some(tail) = after[area.len()..].strip_prefix('-')
+                && let Some(hex) = six(tail)
+            {
+                let end = at + prefix.len() + 1 + area.len() + 1 + 6;
+                return Some(Hit {
+                    start: at,
+                    end,
+                    kind: Kind::Requirement,
+                    area: Some(area),
+                    hex,
+                });
+            }
+        }
+    }
+    for prefix in &patterns.commitments {
+        if let Some(after) = rest.strip_prefix(prefix.as_str())
+            && let Some(tail) = after.strip_prefix('-')
             && let Some(hex) = six(tail)
         {
-            let end = at + prefix.len() + 1 + area.len() + 1 + 6;
             return Some(Hit {
                 start: at,
-                end,
-                kind: Kind::Requirement,
-                area: Some(area),
+                end: at + prefix.len() + 1 + 6,
+                kind: Kind::Commitment,
+                area: None,
                 hex,
             });
         }
-    }
-    if let Some(prefix) = &patterns.commitment
-        && let Some(after) = rest.strip_prefix(prefix.as_str())
-        && let Some(tail) = after.strip_prefix('-')
-        && let Some(hex) = six(tail)
-    {
-        return Some(Hit {
-            start: at,
-            end: at + prefix.len() + 1 + 6,
-            kind: Kind::Commitment,
-            area: None,
-            hex,
-        });
     }
     None
 }
@@ -202,11 +227,12 @@ pub fn markdown(dir: &Path) -> Result<Vec<PathBuf>, String> {
     Ok(files)
 }
 
-pub fn scan(config: &Config) -> Result<Scan, String> {
-    let patterns = Patterns::of(config);
+/// One book's identifiers, seen through `patterns`: every book's prefixes, so
+/// that references into other books are found too.
+pub fn scan(config: &Config, patterns: &Patterns) -> Result<Scan, String> {
     let mut scan = Scan::default();
     let src = config.src();
-    if patterns.requirement.is_none() && patterns.commitment.is_none() {
+    if patterns.is_empty() {
         return Ok(scan);
     }
     for file in markdown(&src)? {
@@ -216,7 +242,7 @@ pub fn scan(config: &Config) -> Result<Scan, String> {
             .strip_prefix(&config.root)
             .unwrap_or(&file)
             .to_path_buf();
-        scan_text(&text, &shown, &patterns, &mut scan);
+        scan_text(&text, &shown, patterns, &mut scan);
     }
     Ok(scan)
 }
@@ -346,14 +372,18 @@ pub fn hex_of(key: &str) -> String {
     key.rsplit('-').next().unwrap_or_default().to_string()
 }
 
-/// Every hex already spoken for: identifiers in the book, corpus keys, and
-/// retired identifiers.
-pub fn spent(config: &Config) -> Result<BTreeSet<String>, String> {
-    let mut taken: BTreeSet<String> = scan(config)?.found.into_iter().map(|f| f.hex).collect();
-    for (_, hex) in retired(config)? {
-        taken.insert(hex);
+/// Every hex already spoken for: identifiers in every book, corpus keys, and
+/// every book's retired identifiers.
+pub fn spent(repository: &Repository) -> Result<BTreeSet<String>, String> {
+    let patterns = Patterns::all(repository);
+    let mut taken: BTreeSet<String> = BTreeSet::new();
+    for book in &repository.books {
+        taken.extend(scan(book, &patterns)?.found.into_iter().map(|f| f.hex));
+        for (_, hex) in retired(book)? {
+            taken.insert(hex);
+        }
     }
-    for file in crate::corpus::load_all(&config.corpus_dir())?.values() {
+    for file in crate::corpus::load_all(&repository.shared().corpus_dir())?.values() {
         for entry in &file.entries {
             for quote in &entry.quotes {
                 taken.insert(hex_of(&quote.key));
@@ -382,10 +412,18 @@ pub fn fresh(taken: &mut BTreeSet<String>) -> Result<String, String> {
     Err("could not find an unused hex".into())
 }
 
-/// Replace every placeholder in the book with a fresh hex.
-pub fn allocate(config: &Config) -> Result<usize, String> {
+/// Replace every placeholder in every book with a fresh hex.
+pub fn allocate(repository: &Repository) -> Result<usize, String> {
+    let mut taken = spent(repository)?;
+    let mut count = 0;
+    for book in &repository.books {
+        count += allocate_in(book, &mut taken)?;
+    }
+    Ok(count)
+}
+
+fn allocate_in(config: &Config, taken: &mut BTreeSet<String>) -> Result<usize, String> {
     let patterns = Patterns::of(config);
-    let mut taken = spent(config)?;
     let mut count = 0;
     for file in markdown(&config.src())? {
         let text =
@@ -399,7 +437,7 @@ pub fn allocate(config: &Config) -> Result<usize, String> {
                 if !hit.is_placeholder() {
                     continue;
                 }
-                let hex = fresh(&mut taken)?;
+                let hex = fresh(taken)?;
                 rebuilt.push_str(&line[last..hit.end - 6]);
                 rebuilt.push_str(&hex);
                 last = hit.end;
@@ -416,37 +454,51 @@ pub fn allocate(config: &Config) -> Result<usize, String> {
     Ok(count)
 }
 
-/// Problems with identifiers, given the hexes the corpus holds.
+/// Problems with identifiers across every book, given each book's scan and the
+/// hexes the corpus holds.
 pub fn check(
-    config: &Config,
-    scan: &Scan,
+    scans: &[(&Config, Scan)],
     corpus_hexes: &BTreeSet<String>,
 ) -> Result<Vec<String>, String> {
     let mut problems = Vec::new();
 
-    for p in &scan.placeholders {
-        problems.push(format!(
-            "{}:{}: unallocated placeholder {} (run `acta allocate`)",
-            p.file.display(),
-            p.line,
-            p.text
-        ));
-    }
-
     let mut defined: BTreeMap<String, Vec<&Found>> = BTreeMap::new();
-    for def in scan.definitions() {
-        defined.entry(def.hex.clone()).or_default().push(def);
-        if let Some(area) = &def.area
-            && !config.ids.areas.is_empty()
-            && !config.ids.areas.contains(area)
-        {
+    for (config, scan) in scans {
+        for p in &scan.placeholders {
             problems.push(format!(
-                "{}:{}: unknown area {area:?} in {} (known: {})",
-                def.file.display(),
-                def.line,
-                def.id,
-                config.ids.areas.join(", ")
+                "{}:{}: unallocated placeholder {} (run `acta allocate`)",
+                p.file.display(),
+                p.line,
+                p.text
             ));
+        }
+        let own = Patterns::of(config);
+        for def in scan.definitions() {
+            defined.entry(def.hex.clone()).or_default().push(def);
+            if !hits(&def.id, &own)
+                .iter()
+                .any(|h| h.start == 0 && h.end == def.id.len())
+            {
+                problems.push(format!(
+                    "{}:{}: {} is defined in {}, whose prefixes it does not carry",
+                    def.file.display(),
+                    def.line,
+                    def.id,
+                    config.label()
+                ));
+            }
+            if let Some(area) = &def.area
+                && !config.ids.areas.is_empty()
+                && !config.ids.areas.contains(area)
+            {
+                problems.push(format!(
+                    "{}:{}: unknown area {area:?} in {} (known: {})",
+                    def.file.display(),
+                    def.line,
+                    def.id,
+                    config.ids.areas.join(", ")
+                ));
+            }
         }
     }
     for (hex, defs) in &defined {
@@ -465,55 +517,58 @@ pub fn check(
         }
     }
 
-    for found in scan.found.iter().filter(|f| !f.definition) {
-        match defined.get(&found.hex) {
-            None => problems.push(format!(
-                "{}:{}: {} names nothing the book defines",
-                found.file.display(),
-                found.line,
-                found.id
-            )),
-            Some(defs) => {
-                let canonical = &defs[0];
-                if canonical.kind != found.kind {
-                    problems.push(format!(
-                        "{}:{}: {} shares its hex with {}, a different kind of identifier",
-                        found.file.display(),
-                        found.line,
-                        found.id,
-                        canonical.id
-                    ));
-                } else if canonical.id != found.id {
-                    problems.push(format!(
-                        "{}:{}: stale area label: {} should read {}",
-                        found.file.display(),
-                        found.line,
-                        found.id,
-                        canonical.id
-                    ));
+    for (_, scan) in scans {
+        for found in scan.found.iter().filter(|f| !f.definition) {
+            match defined.get(&found.hex) {
+                None => problems.push(format!(
+                    "{}:{}: {} names nothing any book defines",
+                    found.file.display(),
+                    found.line,
+                    found.id
+                )),
+                Some(defs) => {
+                    let canonical = &defs[0];
+                    if canonical.kind != found.kind {
+                        problems.push(format!(
+                            "{}:{}: {} shares its hex with {}, a different kind of identifier",
+                            found.file.display(),
+                            found.line,
+                            found.id,
+                            canonical.id
+                        ));
+                    } else if canonical.id != found.id {
+                        problems.push(format!(
+                            "{}:{}: stale label: {} should read {}",
+                            found.file.display(),
+                            found.line,
+                            found.id,
+                            canonical.id
+                        ));
+                    }
                 }
             }
         }
     }
 
-    for (id, hex) in retired(config)? {
-        if let Some(defs) = defined.get(&hex) {
-            problems.push(format!("{} wears {hex}, retired as {id}", defs[0].id));
+    for (config, scan) in scans {
+        for (id, hex) in retired(config)? {
+            if let Some(defs) = defined.get(&hex) {
+                problems.push(format!("{} wears {hex}, retired as {id}", defs[0].id));
+            }
+            if corpus_hexes.contains(&hex) {
+                problems.push(format!("a corpus key wears {hex}, retired as {id}"));
+            }
         }
-        if corpus_hexes.contains(&hex) {
-            problems.push(format!("a corpus key wears {hex}, retired as {id}"));
-        }
-    }
-
-    if config.ids.require_provenance {
-        for def in scan.definitions() {
-            if def.provenance == Provenance::None {
-                problems.push(format!(
-                    "{}:{}: {} has no provenance in its section (cite a quote, a derived statement or a table above it, or mark it provenance pending)",
-                    def.file.display(),
-                    def.line,
-                    def.id
-                ));
+        if config.ids.require_provenance {
+            for def in scan.definitions() {
+                if def.provenance == Provenance::None {
+                    problems.push(format!(
+                        "{}:{}: {} has no provenance in its section (cite a quote, a derived statement or a table above it, or mark it provenance pending)",
+                        def.file.display(),
+                        def.line,
+                        def.id
+                    ));
+                }
             }
         }
     }
@@ -527,8 +582,8 @@ mod tests {
 
     fn patterns() -> Patterns {
         Patterns {
-            requirement: Some("C4".into()),
-            commitment: Some("CM".into()),
+            requirements: vec!["C4".into()],
+            commitments: vec!["CM".into()],
         }
     }
 
@@ -549,8 +604,8 @@ mod tests {
     #[test]
     fn similar_prefixes_stay_apart() {
         let p = Patterns {
-            requirement: Some("C4".into()),
-            commitment: Some("C".into()),
+            requirements: vec!["C4".into()],
+            commitments: vec!["C".into()],
         };
         let found = hits("C4-ids-0a1b2c C-abcdef", &p);
         assert_eq!(found[0].kind, Kind::Requirement);

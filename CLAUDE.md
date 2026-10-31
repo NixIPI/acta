@@ -140,6 +140,11 @@ language's comment syntax, followed by one blank line; `LICENSE`, `Cargo.lock`,
 `flake.lock` and generated JSON twins of data files are exempt. Confirm with the
 author before adding or changing any SPDX block.
 
+The theme sources, `src/theme/acta.js` and `src/theme/acta.css`, are the one
+exception: CC0, with `SPDX-License-Identifier: CC0-1.0` and
+`SPDX-FileContributor: Jaxxen and Acta contributors`, so a book may carry them
+under any terms. Acta never writes a license of its own choosing into a book.
+
 ## Hosting
 
 `gitlab.com/NixIPI/acta` is canonical, mirrored read-only to

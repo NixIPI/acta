@@ -48,3 +48,21 @@ an identifier, and a definition becomes the anchor its identifier links to.
 This book's footer extends Nihil's notice to name the tests as well, with Acta's
 own holders and license: *Documentation assisted by AI—fact-check from the
 quotes, the code and the tests. · © Jaxxen & Acta Contributors · MIT*.
+
+## A theme per book
+
+{{#quote O-5ef669}}
+
+{{#quote Q-9e1452}}
+
+{{#derived D-3cee1f}}
+
+{{#quote O-e16ae4}}
+
+**A-theme-b13f18** — Each book has its own theme. `acta theme` writes `acta.js`
+and `acta.css` into every book's theme directory, each pair carrying that book's
+prefixes and footer.
+
+**A-theme-03593f** — A theme file opens with its book's `theme` → `header`, as
+a corpus file opens with `corpus` → `header`, and with no header where none is
+set.

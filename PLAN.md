@@ -23,6 +23,20 @@ specification.
 - [ ] Hosting.
 - [ ] The age-plugin-fido2-rk specification adopts Acta.
 - [ ] Nihil adopts Acta.
+- [x] Several books in one repository, specified and built.
+
+## NixIPI-Spec
+
+The books of Acta, Nihil and age-plugin-fido2-rk move into one repository,
+NixIPI-Spec, in this order:
+
+1. Several books in one repository, in Acta.
+2. Acta's book, then Nihil's, into NixIPI-Spec. Nihil's corpus and data layer
+   are migrated to KDL on the way, and Acta then drops its `toml` dependency and
+   `acta migrate`, before NixIPI-Spec's first commit.
+3. NixIPI-Spec on GitLab.
+4. Acta's repository, then Nihil's, drop their books and take NixIPI-Spec as an
+   input.
 
 ## Provenance
 
@@ -64,5 +78,6 @@ Each step is outward-facing and is confirmed with the author first.
 - Take the pipeline from the shared NixIPI infrastructure flake once it exists.
 - Point `SECURITY.md` and the disclosure chapter to the shared security policy
   once it is published on jaxxen.dev.
-- Drop the `toml` dependency once Nihil has migrated.
 - acta-mcp, the next iteration of Acta.
+- Named subsets of a book's requirements, such as a minimal Nihil, once a book
+  defines its first.

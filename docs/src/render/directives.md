@@ -77,3 +77,24 @@ that stands alone.
 
 **A-render-5f4535** — A link in an index statement shows as its text, because a
 chapter's relative links do not resolve from the index.
+
+## Across books
+
+{{#quote O-5bf3a2}}
+
+{{#quote O-d7bc20}}
+
+{{#quote O-41074e}}
+
+**A-render-93061f** — A reference outside a code span to an identifier another
+book defines renders as a link to its definition in that book, which is
+published beside this one at `../<book>/` from this book's root.
+
+**A-render-2937c5** — A book's indexes list its own definitions, and its quote,
+option and derived indexes the keys it cites, with the chapters in that book
+citing them.
+
+{{#derived D-cd4568}}
+
+**A-render-2c7052** — `mdbook-acta` renders the book whose `src` is the source
+directory mdBook gives it.

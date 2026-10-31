@@ -36,5 +36,10 @@ corpus {
 
 theme {
     dir "docs/theme"
+    header #"""
+        /* SPDX-License-Identifier: MIT
+         * Copyright (C) 2026 Jaxxen
+         */
+        """#
     footer "Documentation assisted by AI—fact-check from the quotes, the code and the tests. · © Jaxxen & Acta Contributors · MIT"
 }

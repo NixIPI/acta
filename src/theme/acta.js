@@ -1,5 +1,5 @@
-/* SPDX-License-Identifier: MIT
- * Copyright (C) 2026 Jaxxen
+/* SPDX-License-Identifier: CC0-1.0
+ * SPDX-FileContributor: Jaxxen and Acta contributors
  */
 
 /* Rendered into a book by `acta theme`; edit acta.kdl or Acta, not this file. */

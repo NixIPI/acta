@@ -5,13 +5,13 @@
 //! The mdBook preprocessor's work: `{{#quote}}`, `{{#derived}}`, `{{#data}}`
 //! and `{{#index}}`. A key or a data file that does not exist stops the build.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use serde_json::Value;
 
 use crate::book::named;
-use crate::config::Config;
+use crate::config::{Config, Repository};
 use crate::corpus::{self, Derived, Quotation};
 use crate::data;
 use crate::ids::{self, Kind, Patterns};
@@ -32,16 +32,30 @@ struct Sources<'a> {
     quotes: BTreeMap<String, Quotation>,
     derived: BTreeMap<String, Derived>,
     index: Index,
+    across: Across,
+}
+
+/// What other books in the repository define, for linking references to them.
+#[derive(Default)]
+struct Across {
+    patterns: Patterns,
+    own: BTreeSet<String>,
+    elsewhere: BTreeMap<String, (String, String, String)>,
 }
 
 /// Expand every directive in an mdBook `[context, book]` pair, returning the book.
 pub fn preprocess(input: &Value) -> Result<Value, String> {
-    let root = input
-        .get(0)
-        .and_then(|ctx| ctx.get("root"))
+    let context = input.get(0).ok_or("preprocessor input has no context")?;
+    let root = context
+        .get("root")
         .and_then(Value::as_str)
         .ok_or("preprocessor context has no root")?;
-    let config = Config::find(Path::new(root))?;
+    let src = context
+        .pointer("/config/book/src")
+        .and_then(Value::as_str)
+        .unwrap_or("src");
+    let repository = Repository::find(Path::new(root))?;
+    let config = repository.book_at(&Path::new(root).join(src))?;
     let mut book = input
         .get(1)
         .cloned()
@@ -60,13 +74,14 @@ pub fn preprocess(input: &Value) -> Result<Value, String> {
         }
     }
 
-    let patterns = Patterns::of(&config);
+    let patterns = Patterns::of(config);
     let mut sources = Sources {
-        config: &config,
+        config,
         patterns,
         quotes,
         derived,
         index: Index::default(),
+        across: across(&repository, config)?,
     };
     let mut index = Index::default();
     gather(&book, &mut index, &sources);
@@ -76,6 +91,37 @@ pub fn preprocess(input: &Value) -> Result<Value, String> {
 
     walk(&mut book, &sources, "")?;
     Ok(book)
+}
+
+fn across(repository: &Repository, config: &Config) -> Result<Across, String> {
+    let mut across = Across {
+        patterns: Patterns::all(repository),
+        ..Across::default()
+    };
+    for book in &repository.books {
+        let Some(name) = &book.name else { continue };
+        let mine = book.name == config.name;
+        for found in ids::scan(book, &Patterns::of(book))?.definitions() {
+            if mine {
+                across.own.insert(found.hex.clone());
+                continue;
+            }
+            let chapter = found
+                .file
+                .strip_prefix(&book.book.src)
+                .unwrap_or(&found.file)
+                .with_extension("html");
+            across.elsewhere.insert(
+                found.hex.clone(),
+                (
+                    name.clone(),
+                    chapter.display().to_string(),
+                    found.id.clone(),
+                ),
+            );
+        }
+    }
+    Ok(across)
 }
 
 fn gather(node: &Value, index: &mut Index, sources: &Sources) {
@@ -238,7 +284,7 @@ fn expand(content: &str, sources: &Sources, here: &str) -> Result<String, String
         rest = &after[end + CLOSE.len()..];
     }
     out.push_str(rest);
-    Ok(out)
+    Ok(link_across(&out, sources, here))
 }
 
 fn table(name: &str, sources: &Sources) -> Result<String, String> {
@@ -389,11 +435,16 @@ fn unlinked(text: &str) -> String {
 }
 
 fn derived_listing(sources: &Sources, here: &str) -> String {
-    if sources.derived.is_empty() {
+    let rows: Vec<&Derived> = sources
+        .derived
+        .values()
+        .filter(|d| sources.index.citations.contains_key(&d.key))
+        .collect();
+    if rows.is_empty() {
         return "*No derived statement is recorded yet.*\n\n".to_string();
     }
     let mut out = String::from("| Key | Confidence | Statement | Cited by |\n|---|---|---|---|\n");
-    for statement in sources.derived.values() {
+    for statement in rows {
         out.push_str(&format!(
             "| `{}` | {} | {} | {} |\n",
             statement.key,
@@ -449,7 +500,7 @@ fn listing_of(sources: &Sources, here: &str, prefix: &str, empty: &str) -> Strin
     let rows: Vec<&Quotation> = sources
         .quotes
         .values()
-        .filter(|q| q.key.starts_with(prefix))
+        .filter(|q| q.key.starts_with(prefix) && sources.index.citations.contains_key(&q.key))
         .collect();
     if rows.is_empty() {
         return format!("{empty}\n\n");
@@ -479,6 +530,65 @@ fn cited_by(sources: &Sources, key: &str, here: &str) -> String {
         }
     }
     seen.join(", ")
+}
+
+/// Every reference to another book's definition becomes a link to it, except
+/// inside code and inside quotations, which show what was recorded.
+fn link_across(content: &str, sources: &Sources, here: &str) -> String {
+    let across = &sources.across;
+    if across.elsewhere.is_empty() {
+        return content.to_string();
+    }
+    let up = relative(here, "");
+    let mut out = String::with_capacity(content.len());
+    let mut fence: Option<String> = None;
+    for line in content.split_inclusive('\n') {
+        let trimmed = line.trim_start();
+        if let Some(open) = &fence {
+            if trimmed.starts_with(open.as_str()) {
+                fence = None;
+            }
+            out.push_str(line);
+            continue;
+        }
+        if trimmed.starts_with("```") || trimmed.starts_with("~~~") {
+            fence = Some(
+                trimmed
+                    .chars()
+                    .take_while(|c| *c == '`' || *c == '~')
+                    .collect(),
+            );
+            out.push_str(line);
+            continue;
+        }
+        if trimmed.starts_with('>') {
+            out.push_str(line);
+            continue;
+        }
+        let mut last = 0;
+        for hit in ids::hits(line, &across.patterns) {
+            if hit.is_placeholder() || across.own.contains(&hit.hex) {
+                continue;
+            }
+            let Some((book, chapter, id)) = across.elsewhere.get(&hit.hex) else {
+                continue;
+            };
+            let before = &line[..hit.start];
+            let in_code = before.matches('`').count() % 2 == 1;
+            let in_link = before.ends_with('[') || line[hit.end..].starts_with("](");
+            if in_code || in_link {
+                continue;
+            }
+            out.push_str(&line[last..hit.start]);
+            out.push_str(&format!(
+                "[{}]({up}../{book}/{chapter}#{id})",
+                &line[hit.start..hit.end]
+            ));
+            last = hit.end;
+        }
+        out.push_str(&line[last..]);
+    }
+    out
 }
 
 fn relative(here: &str, there: &str) -> String {
@@ -563,6 +673,7 @@ mod tests {
             quotes: BTreeMap::new(),
             derived: BTreeMap::new(),
             index: Index::default(),
+            across: Across::default(),
         };
         assert_eq!(
             expand("a `\\{{#quote Q-000000}}` b", &sources, "x.md").unwrap(),
@@ -605,5 +716,43 @@ mod tests {
             "../method/a.md"
         );
         assert_eq!(relative("index.md", "method/a.md"), "method/a.md");
+    }
+
+    #[test]
+    fn references_into_other_books_link_there() {
+        let config = Config::parse("", "acta.kdl").unwrap();
+        let mut across = Across {
+            patterns: Patterns {
+                requirements: vec!["RK".into(), "N".into()],
+                commitments: vec!["C".into()],
+            },
+            ..Across::default()
+        };
+        across.own.insert("000001".into());
+        across.elsewhere.insert(
+            "abcdef".into(),
+            (
+                "age".into(),
+                "format/a.html".into(),
+                "RK-format-abcdef".into(),
+            ),
+        );
+        let sources = Sources {
+            config: &config,
+            patterns: Patterns::default(),
+            quotes: BTreeMap::new(),
+            derived: BTreeMap::new(),
+            index: Index::default(),
+            across,
+        };
+        let text = "See RK-format-abcdef and N-model-000001.\n\
+                    `RK-format-abcdef` stays.\n> RK-format-abcdef is quoted.\n\
+                    ```\nRK-format-abcdef\n```\n";
+        assert_eq!(
+            link_across(text, &sources, "model/x.md"),
+            "See [RK-format-abcdef](../../age/format/a.html#RK-format-abcdef) and N-model-000001.\n\
+             `RK-format-abcdef` stays.\n> RK-format-abcdef is quoted.\n\
+             ```\nRK-format-abcdef\n```\n"
+        );
     }
 }

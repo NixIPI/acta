@@ -49,6 +49,18 @@ an option backs a Stated quote of the typing and a Selected quote of the option.
 statement as the author read it, the time and question of the accepting answer,
 the option that accepted it where one did, and, once cut, its excerpt.
 
+## Shared by every book
+
+{{#quote O-59e3c7}}
+
+**A-corpus-a40d28** — Every book in a repository shares its one corpus. An
+entry is cited by whichever books quote it, and every entry is cited by at least
+one book.
+
+A conversation often decides things for several books at once, and one file per
+conversation keeps each decision in one place, under one key, however many
+books cite it.
+
 ## Writing
 
 {{#quote Q-f4b6f0}}

@@ -8,7 +8,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::book;
-use crate::config::{self, Config};
+use crate::config::{self, Config, Repository};
 use crate::corpus::{self, CLASSES, CONFIDENCES, Entry, Quotation};
 use crate::data;
 use crate::ids;
@@ -19,10 +19,19 @@ pub struct Report {
     pub lines: Vec<String>,
 }
 
-pub fn run(config: &Config) -> Result<Report, String> {
+pub fn run(repository: &Repository) -> Result<Report, String> {
+    let config = repository.shared();
     let files = corpus::load_all(&config.corpus_dir())?;
-    let scan = book::scan(config)?;
-    let id_scan = ids::scan(config)?;
+    let patterns = ids::Patterns::all(repository);
+    let mut scan = book::Scan::default();
+    let mut id_scans = Vec::new();
+    for book_config in &repository.books {
+        let found = book::scan(book_config)?;
+        scan.citations.extend(found.citations);
+        scan.derived.extend(found.derived);
+        scan.hand_written.extend(found.hand_written);
+        id_scans.push((book_config, ids::scan(book_config, &patterns)?));
+    }
     let mut problems: Vec<String> = Vec::new();
 
     let mut quotations: BTreeMap<String, &str> = BTreeMap::new();
@@ -173,36 +182,44 @@ pub fn run(config: &Config) -> Result<Report, String> {
         }
     }
 
-    problems.extend(ids::check(config, &id_scan, &corpus_hexes)?);
-    problems.extend(theme::check(config)?);
-    problems.extend(twins(config)?);
+    problems.extend(ids::check(&id_scans, &corpus_hexes)?);
+    for book_config in &repository.books {
+        problems.extend(theme::check(book_config)?);
+        problems.extend(twins(book_config)?);
+    }
 
     if !problems.is_empty() {
         return Err(problems.join("\n  "));
     }
 
-    let requirements = id_scan
-        .definitions()
+    let definitions = || id_scans.iter().flat_map(|(_, s)| s.definitions());
+    let requirements = definitions()
         .filter(|f| f.kind == ids::Kind::Requirement)
         .count();
-    let commitments = id_scan
-        .definitions()
+    let commitments = definitions()
         .filter(|f| f.kind == ids::Kind::Commitment)
         .count();
-    let pending = id_scan
-        .definitions()
+    let pending = id_scans
+        .iter()
+        .filter(|(book, _)| book.ids.require_provenance)
+        .flat_map(|(_, s)| s.definitions())
         .filter(|f| f.provenance == ids::Provenance::Pending)
         .count();
-    let mut lines = vec![
-        format!(
-            "corpus: ok ({} quotations, {} derived, across {} file(s), all cited)",
-            quotations.len(),
-            derivations.len(),
-            files.len()
-        ),
-        format!("ids: ok ({requirements} requirement(s), {commitments} commitment(s))"),
-    ];
-    if config.ids.require_provenance {
+    let mut lines = Vec::new();
+    if repository.named() {
+        let names: Vec<&str> = repository.books.iter().map(Config::label).collect();
+        lines.push(format!("books: ok ({})", names.join(", ")));
+    }
+    lines.push(format!(
+        "corpus: ok ({} quotations, {} derived, across {} file(s), all cited)",
+        quotations.len(),
+        derivations.len(),
+        files.len()
+    ));
+    lines.push(format!(
+        "ids: ok ({requirements} requirement(s), {commitments} commitment(s))"
+    ));
+    if repository.books.iter().any(|b| b.ids.require_provenance) {
         lines.push(format!("provenance: ok ({pending} definition(s) pending)"));
     }
     Ok(Report { lines })

@@ -13,9 +13,17 @@ NixIPI projects.
 
 {{#quote O-66710b}}
 
-**A-project-fd4e2d** — Acta is licensed MIT. The theme files Acta renders into a
-book carry Acta's MIT header whatever the book's own license is, because they
-are Acta's code.
+{{#quote O-a88644}}
+
+{{#quote Q-9e1452}}
+
+{{#derived D-3cee1f}}
+
+{{#quote O-e16ae4}}
+
+**A-project-7f6b52** — Acta writes no license of its own choosing. Its code is
+licensed MIT, except its theme sources, which are dedicated to the public domain
+under CC0 1.0 so that a book may carry them under any terms.
 
 {{#quote O-e5e4e0}}
 

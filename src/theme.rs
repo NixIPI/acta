@@ -21,11 +21,35 @@ fn literal(value: Option<String>) -> String {
     }
 }
 
+/// The two theme files for one book: its prefixes and footer filled in, opened
+/// with the book's own `theme` → `header` in place of the sources' notice.
 pub fn render(config: &Config) -> [(&'static str, String); 2] {
-    let js = JS
+    let js = body(JS)
         .replace("\"@ID_PATTERN@\"", &literal(Patterns::of(config).regex()))
         .replace("\"@FOOTER@\"", &literal(config.theme.footer.clone()));
-    [(FILES[0], js), (FILES[1], CSS.to_string())]
+    let header = &config.theme.header;
+    [
+        (FILES[0], opened(header, &js)),
+        (FILES[1], opened(header, body(CSS))),
+    ]
+}
+
+/// A source with its leading notice and the blank line after it removed.
+fn body(source: &str) -> &str {
+    let Some(end) = source.find("*/\n") else {
+        return source;
+    };
+    let rest = &source[end + 3..];
+    rest.strip_prefix('\n').unwrap_or(rest)
+}
+
+fn opened(header: &str, body: &str) -> String {
+    let header = header.trim_end();
+    if header.is_empty() {
+        body.to_string()
+    } else {
+        format!("{header}\n\n{body}")
+    }
 }
 
 pub fn write(config: &Config) -> Result<Vec<String>, String> {
@@ -90,5 +114,18 @@ mod tests {
         let [(_, js), _] = render(&config);
         assert!(js.contains("var ID_SOURCE = null;"));
         assert!(js.contains("var FOOTER = null;"));
+    }
+
+    #[test]
+    fn the_book_chooses_the_header() {
+        let config = Config::parse("", "acta.kdl").unwrap();
+        let [(_, js), (_, css)] = render(&config);
+        assert!(!js.contains("SPDX"));
+        assert!(!css.contains("SPDX"));
+        assert!(js.starts_with("/* Rendered into a book"));
+        let config = Config::parse("theme { header \"/* H */\"; }", "acta.kdl").unwrap();
+        let [(_, js), (_, css)] = render(&config);
+        assert!(js.starts_with("/* H */\n\n/* Rendered into a book"));
+        assert!(css.starts_with("/* H */\n\n/* Rendered into a book"));
     }
 }
