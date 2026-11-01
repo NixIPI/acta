@@ -22,13 +22,14 @@ paraphrasing them:
   archives into a corpus, one KDL file per conversation; checks every quote
   against the entry it came from; and keeps requirement identifiers unique
   across the book.
-- **`mdbook-acta`** renders `{{#quote}}`, `{{#derived}}`, `{{#data}}` and
-  `{{#index}}` into an mdBook, with a theme that marks Stated, Selected and
-  Derived provenance on every page.
+- **`mdbook-acta`** renders `{{#quote}}`, `{{#option}}`, `{{#derived}}`,
+  `{{#data}}` and `{{#index}}` into an mdBook, with a theme that sets the
+  author's own words apart from the options they chose and the statements they
+  confirmed.
 
 ```
 acta find --archive session.jsonl --grep "license"
-acta add --corpus root --archive session.jsonl --time 2026-10-20T22:10:39 --class Selected --excerpt excerpt.txt
+acta add --corpus 2026-10-20-0a1b2c3d --archive session.jsonl --time 2026-10-20T22:10:39 --excerpt excerpt.txt
 acta check
 ```
 
@@ -53,28 +54,30 @@ theme {
 before = ["links"]
 ```
 
-The book in `docs/` is Acta's specification and its manual. Serve it with:
+Acta's specification and manual is its book in the NixIPI spec,
+[`books/acta/`](https://gitlab.com/nixipi/nixipi-spec/-/tree/main/books/acta).
+Serve it from a checkout of the NixIPI spec with:
 
 ```
-nix run .#docs
+nix run .#serve -- acta
 ```
 
 ## Status
 
-Pre-release and unstable. Built for [Nihil](https://gitlab.com/NixIPI/nihil) and
-the [age-plugin-fido2-rk
-specification](https://gitlab.com/NixIPI/age-plugin-fido2-rk-spec).
+Pre-release and unstable. Built for the books of the
+[NixIPI spec](https://gitlab.com/nixipi/nixipi-spec): Acta's own, Nihil's and
+age-plugin-fido2-rk's.
 
 ## Security
 
 See [`SECURITY.md`](SECURITY.md). Please do not report vulnerabilities in public
-issues or on the GitHub mirror.
+issues or on the GitHub mirror when it exists.
 
 ## Contributing
 
 The canonical repository is
-[gitlab.com/NixIPI/acta](https://gitlab.com/NixIPI/acta); the GitHub repository
-is a read-only mirror. Behavior changes start in the book.
+[gitlab.com/nixipi/acta](https://gitlab.com/nixipi/acta). Behavior changes
+start in the book, in the NixIPI spec.
 
 ## License
 

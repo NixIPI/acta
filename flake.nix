@@ -5,14 +5,28 @@
 {
   description = "Acta: provenance for AI-written specifications";
 
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    nixipi-spec = {
+      url = "gitlab:nixipi/nixipi-spec";
+      flake = false;
+    };
+  };
 
-  outputs = { self, nixpkgs }:
+  outputs = { self, nixpkgs, nixipi-spec }:
     let
       lib = nixpkgs.lib;
       systems = [ "x86_64-linux" "aarch64-linux" ];
       forAllSystems = f: lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
       actaFor = pkgs: self.packages.${pkgs.stdenv.hostPlatform.system}.acta;
+      # The pinned NixIPI spec with its generated files (theme copies, exports)
+      # rewritten by this Acta, so a change to either is not a stale-copy failure.
+      specFor = pkgs: pkgs.runCommand "nixipi-spec" { nativeBuildInputs = [ (actaFor pkgs) ]; } ''
+        cp -r ${nixipi-spec} "$out"
+        chmod -R u+w "$out"
+        acta theme --root "$out"
+        acta export --root "$out"
+      '';
     in
     {
       lib =
@@ -97,35 +111,20 @@
         book = self.lib.mkBook {
           inherit pkgs;
           pname = "acta-book";
-          src = lib.fileset.toSource {
-            root = ./.;
-            fileset = lib.fileset.unions [ ./acta.kdl ./docs ./SECURITY.md ];
-          };
+          src = specFor pkgs;
+          book = "acta";
         };
 
         default = actaFor pkgs;
       });
 
-      apps = forAllSystems (pkgs:
-        let
-          serve = pkgs.writeShellScriptBin "acta-docs" ''
-            set -euo pipefail
-            export PATH="${lib.makeBinPath [ pkgs.mdbook (actaFor pkgs) ]}:$PATH"
-            exec mdbook serve docs "$@"
-          '';
-        in
-        {
-          docs = {
-            type = "app";
-            program = "${serve}/bin/acta-docs";
-            meta.description = "Serve Acta's book with live reload";
-          };
-          default = {
-            type = "app";
-            program = lib.getExe (actaFor pkgs);
-            meta.description = "The acta command line";
-          };
-        });
+      apps = forAllSystems (pkgs: {
+        default = {
+          type = "app";
+          program = lib.getExe (actaFor pkgs);
+          meta.description = "The acta command line";
+        };
+      });
 
       devShells = forAllSystems (pkgs: {
         default = pkgs.mkShell {
@@ -140,12 +139,13 @@
             shellcheck
             yq-go
           ];
+          NIXIPI_SPEC = nixipi-spec;
           shellHook = ''
             export PATH="$PWD/target/debug:$PATH"
             if [ -t 1 ]; then
               echo "acta: unstable; formats and commands change without notice"
-              echo "  cargo run --bin acta -- check   check Acta's own book"
-              echo "  ./ci.sh                       run every local pipeline job"
+              echo '  cargo run --bin acta -- check --root "$NIXIPI_SPEC"   check the pinned NixIPI spec'
+              echo '  ./ci.sh                                              run every local pipeline job'
             fi
           '';
         };
@@ -156,7 +156,7 @@
           acta = actaFor pkgs;
           tree = lib.fileset.toSource {
             root = ./.;
-            fileset = lib.fileset.unions [ ./acta.kdl ./docs ./src ./ci.sh ./flake.nix ];
+            fileset = lib.fileset.unions [ ./src ./ci.sh ./flake.nix ];
           };
         in
         {
@@ -176,8 +176,8 @@
             touch "$out"
           '';
 
-          corpus = pkgs.runCommand "acta-check" { nativeBuildInputs = [ acta ]; } ''
-            acta check --root ${tree}
+          spec = pkgs.runCommand "acta-spec" { nativeBuildInputs = [ acta ]; } ''
+            acta check --root ${specFor pkgs}
             touch "$out"
           '';
 

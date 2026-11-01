@@ -1,5 +1,21 @@
 {
   "nodes": {
+    "nixipi-spec": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1793569387,
+        "narHash": "sha256-b9j+hfILf+IzoTJgHJQWScLt7mQDfHa3Pry9AjV0Mis=",
+        "owner": "nixipi",
+        "repo": "nixipi-spec",
+        "rev": "e1fc33a98affe1b6672beded4d7a06a9ae4f2103",
+        "type": "gitlab"
+      },
+      "original": {
+        "owner": "nixipi",
+        "repo": "nixipi-spec",
+        "type": "gitlab"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1792502884,
@@ -18,6 +34,7 @@
     },
     "root": {
       "inputs": {
+        "nixipi-spec": "nixipi-spec",
         "nixpkgs": "nixpkgs"
       }
     }

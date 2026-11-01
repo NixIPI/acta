@@ -12,3 +12,5 @@ All notable changes to Acta are recorded here. The format follows
 
 - First version: `acta` and `mdbook-acta`, configured by `acta.kdl`, with Acta's
   own book as its specification.
+- Acta's book moved to the NixIPI spec, which Acta's flake pins; its checks
+  build the book and check every book in the NixIPI spec.

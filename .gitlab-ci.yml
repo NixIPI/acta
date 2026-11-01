@@ -36,10 +36,10 @@ lint:shell:
   script:
     - nix develop --command shellcheck ci.sh
 
-lint:corpus:
+lint:spec:
   stage: lint
   script:
-    - nix develop --command cargo run --locked --quiet --bin acta -- check
+    - nix build --no-link .#checks.x86_64-linux.spec
 
 lint:flake:
   stage: lint
@@ -59,10 +59,4 @@ build:acta:
 build:book:
   stage: build
   script:
-    - nix build .#book
-    - cp -rL result public
-    - chmod -R u+w public
-  artifacts:
-    paths:
-      - public
-    expire_in: 1 week
+    - nix build --no-link .#book

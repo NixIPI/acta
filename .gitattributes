@@ -4,6 +4,3 @@
 * text=auto eol=lf
 flake.lock linguist-generated=true -diff
 Cargo.lock linguist-generated=true -diff
-docs/theme/acta.js linguist-generated=true
-docs/theme/acta.css linguist-generated=true
-docs/requirements.json linguist-generated=true
