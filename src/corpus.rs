@@ -65,7 +65,9 @@ pub struct Corpus {
 pub const STATED: &str = "Stated";
 pub const SELECTED: &str = "Selected";
 pub const CLASSES: [&str; 2] = [STATED, SELECTED];
-pub const CONFIDENCES: [&str; 2] = ["confirmed", "unopposed"];
+pub const CONFIRMED: &str = "confirmed";
+pub const UNCONFIRMED: &str = "unconfirmed";
+pub const CONFIDENCES: [&str; 2] = [CONFIRMED, UNCONFIRMED];
 pub const EXTENSION: &str = "kdl";
 
 /// Two archive timestamps name the same moment, whatever trailing zeros
@@ -356,7 +358,9 @@ pub fn render(corpus: &Corpus) -> String {
             "{i}statement {}\n",
             literal(&derived.statement, i)
         ));
-        out.push_str(&format!("{i}time {}\n", literal(&derived.time, i)));
+        if !derived.time.is_empty() {
+            out.push_str(&format!("{i}time {}\n", literal(&derived.time, i)));
+        }
         if !derived.question.is_empty() {
             out.push_str(&format!("{i}question {}\n", literal(&derived.question, i)));
         }
@@ -425,7 +429,7 @@ mod tests {
             entries: texts.iter().map(|t| entry(t)).collect(),
             derived: vec![Derived {
                 key: "D-0a1b2d".into(),
-                confidence: "unopposed".into(),
+                confidence: UNCONFIRMED.into(),
                 statement: "A thing\nholds.".into(),
                 time: "2026-10-20T01:02:03.456Z".into(),
                 question: "Confirm?".into(),

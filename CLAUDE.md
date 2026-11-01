@@ -103,8 +103,8 @@ book that builds is not a book whose quotes were checked.
 ## Code
 
 - Rust, edition 2024, one crate with the `acta` and `mdbook-acta` binaries.
-  Dependencies stay at `kdl`, `serde` and `serde_json`, plus `toml` for
-  `acta migrate` until Nihil has migrated, unless the author agrees otherwise.
+  Dependencies stay at `kdl`, `serde` and `serde_json`, unless the author agrees
+  otherwise.
 - Comments are minimal: the book is the documentation. Keep a comment only where
   a fluent reader would not see what the code does.
 - `cargo fmt`, `cargo clippy --all-targets -- -D warnings` and `cargo test` pass
@@ -142,7 +142,7 @@ are exempt. Confirm with the author before adding or changing any SPDX block.
 
 The theme sources, `src/theme/acta.js` and `src/theme/acta.css`, are the one
 exception: CC0, with `SPDX-License-Identifier: CC0-1.0` and
-`SPDX-FileContributor: Jaxxen and Acta contributors`, so a book may carry them
+`SPDX-FileContributor: Jaxxen & Acta contributors`, so a book may carry them
 under any terms. Acta never writes a license of its own choosing into a book.
 
 ## Hosting

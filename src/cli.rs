@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 use crate::archive;
 use crate::check;
 use crate::config::{Config, Repository};
-use crate::corpus::{self, CONFIDENCES, Entry, Fix, Quotation};
+use crate::corpus::{self, CONFIDENCES, CONFIRMED, Entry, Fix, Quotation};
 use crate::ids;
 use crate::theme;
 
@@ -36,11 +36,12 @@ on it outside its author's projects yet.
             of it, or, with --chose, the option it selected. Prints the key
             to cite.
 
-  derive    --corpus <name|file> --archive <file> --time <timestamp>
+  derive    --corpus <name|file> [--archive <file> --time <timestamp>]
             [--question <text>] [--chose <label>] [--confidence <note>]
             --statement <file>
-            Record a statement the assistant wrote and the author accepted,
-            against the answer that accepted it. Prints the key to cite.
+            Record a statement the assistant wrote, against the answer that
+            accepted it; without --time, an unconfirmed statement the author
+            has not seen. Prints the key to cite.
 
   cut       --corpus <name|file> --key <key> --excerpt <file>
             [--fixes <file.kdl>]
@@ -54,10 +55,6 @@ on it outside its author's projects yet.
   import    --corpus <name|file> --from <file> --key <key> [--key <key>]...
             Copy quotations, selected options and derived statements, keys
             unchanged, from another book's corpus file, with their entries.
-
-  migrate   <file.toml>...
-            Convert TOML corpus and data files written by Nihil's tools to KDL,
-            beside the originals, proving each holds the same records.
 
   books     [--root <dir>]
             List every book: its name, or - for an unnamed book, a tab, and
@@ -73,7 +70,9 @@ on it outside its author's projects yet.
             Write each book's requirements.json beside its book.toml, and each
             data file's JSON twin beside it where acta.kdl turns twins on.
 
-Confidence notes are confirmed (default) or unopposed.";
+Confidence notes are confirmed (default) or unconfirmed: an unconfirmed derived
+statement is one the author has not answered, has answered in other words, or
+has not seen.";
 
 pub fn main(args: Vec<String>) -> i32 {
     let command = args.first().map(String::as_str).unwrap_or("check");
@@ -86,7 +85,6 @@ pub fn main(args: Vec<String>) -> i32 {
         "cut" => cut(&flags),
         "verify" => verify(&flags),
         "import" => import(&flags),
-        "migrate" => migrate(&args[1..]),
         "books" => books(&flags),
         "allocate" => allocate(&flags),
         "theme" => write_theme(&flags),
@@ -353,11 +351,35 @@ fn derive(flags: &Flags) -> Result<(), String> {
     let repository = repository(flags)?;
     let config = repository.shared();
     let corpus_path = corpus_path(config, flags)?;
-    let archive_path = flags.need("archive")?;
-    let time = flags.need("time")?;
     let confidence = confidence(flags)?;
     let statement = read_text(&flags.need("statement")?)?;
     let chose = flags.one("chose").unwrap_or_default().to_string();
+    if !flags.has("time") {
+        if confidence == CONFIRMED {
+            return Err(
+                "a statement with no --time was never answered: record it --confidence unconfirmed"
+                    .into(),
+            );
+        }
+        if !chose.is_empty() || flags.has("question") {
+            return Err("--chose and --question name an answer, which needs --time".into());
+        }
+        return record_derived(
+            &repository,
+            &corpus_path,
+            corpus::Derived {
+                key: String::new(),
+                confidence,
+                statement,
+                time: String::new(),
+                question: String::new(),
+                chose,
+                excerpt: String::new(),
+            },
+        );
+    }
+    let archive_path = flags.need("archive")?;
+    let time = flags.need("time")?;
 
     let record = built(&archive_path, &time, flags.one("question"), Vec::new())?;
     if !chose.is_empty() && !record.chosen.contains(&chose) && !record.text.contains(&chose) {
@@ -370,25 +392,40 @@ fn derive(flags: &Flags) -> Result<(), String> {
             }
         ));
     }
-    if let Some(problem) = unread(&statement, &record.question, &chose, &record.options) {
+    if confidence == CONFIRMED
+        && let Some(problem) = unread(&statement, &record.question, &chose, &record.options)
+    {
         return Err(problem);
     }
 
-    let mut file = corpus::load(&corpus_path)?;
-    let mut taken = ids::spent(&repository)?;
+    record_derived(
+        &repository,
+        &corpus_path,
+        corpus::Derived {
+            key: String::new(),
+            confidence,
+            statement,
+            time: record.time,
+            question: record.question,
+            chose,
+            excerpt: String::new(),
+        },
+    )
+}
+
+fn record_derived(
+    repository: &Repository,
+    corpus_path: &Path,
+    mut derived: corpus::Derived,
+) -> Result<(), String> {
+    let mut file = corpus::load(corpus_path)?;
+    let mut taken = ids::spent(repository)?;
     let key = format!("D-{}", ids::fresh(&mut taken)?);
-    file.derived.push(corpus::Derived {
-        key: key.clone(),
-        confidence,
-        statement,
-        time: record.time,
-        question: record.question,
-        chose,
-        excerpt: String::new(),
-    });
+    derived.key = key.clone();
+    file.derived.push(derived);
     file.derived
         .sort_by(|a, b| a.time.cmp(&b.time).then_with(|| a.key.cmp(&b.key)));
-    corpus::save(&corpus_path, &file, &config.corpus.header)?;
+    corpus::save(corpus_path, &file, &repository.shared().corpus.header)?;
     println!("{key}");
     Ok(())
 }
@@ -492,6 +529,15 @@ fn verify(flags: &Flags) -> Result<(), String> {
         }
     }
     for derived in &file.derived {
+        if derived.time.is_empty() {
+            if derived.confidence == CONFIRMED {
+                problems.push(format!(
+                    "{}: confirmed, but names no answer that confirmed it",
+                    derived.key
+                ));
+            }
+            continue;
+        }
         let stamp = derived.time.clone();
         let Some(record) = records.iter().find(|r| same(r, &stamp, &derived.question)) else {
             problems.push(format!(
@@ -509,12 +555,14 @@ fn verify(flags: &Flags) -> Result<(), String> {
                 derived.key, derived.chose
             ));
         }
-        if let Some(problem) = unread(
-            &derived.statement,
-            &record.question,
-            &derived.chose,
-            &record.options,
-        ) {
+        if derived.confidence == CONFIRMED
+            && let Some(problem) = unread(
+                &derived.statement,
+                &record.question,
+                &derived.chose,
+                &record.options,
+            )
+        {
             problems.push(format!("{}: {problem}", derived.key));
         }
     }
@@ -607,17 +655,6 @@ fn import(flags: &Flags) -> Result<(), String> {
         keys.len(),
         corpus_path.display()
     );
-    Ok(())
-}
-
-fn migrate(files: &[String]) -> Result<(), String> {
-    if files.is_empty() {
-        return Err("name the TOML files to migrate".into());
-    }
-    for file in files {
-        let written = crate::legacy::migrate(Path::new(file))?;
-        println!("migrate: {file} -> {}", written.display());
-    }
     Ok(())
 }
 

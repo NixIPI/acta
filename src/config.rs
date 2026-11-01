@@ -51,6 +51,7 @@ pub struct Ids {
     pub commitment: Option<String>,
     pub retired: Option<PathBuf>,
     pub require_provenance: bool,
+    pub require_confirmed: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -315,6 +316,7 @@ fn ids(ids: &mut Ids, node: &KdlNode) -> Result<(), String> {
             "commitment",
             "retired",
             "require-provenance",
+            "require-confirmed",
         ],
     )?;
     for child in kdl_io::children(node) {
@@ -323,7 +325,8 @@ fn ids(ids: &mut Ids, node: &KdlNode) -> Result<(), String> {
             "areas" => ids.areas = kdl_io::strings(child)?,
             "commitment" => ids.commitment = Some(kdl_io::one_string(child)?),
             "retired" => ids.retired = Some(path(child)?),
-            _ => ids.require_provenance = kdl_io::one_bool(child)?,
+            "require-provenance" => ids.require_provenance = kdl_io::one_bool(child)?,
+            _ => ids.require_confirmed = kdl_io::one_bool(child)?,
         }
     }
     Ok(())

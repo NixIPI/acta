@@ -357,9 +357,16 @@ fn quotation(key: &str, prefix: &str, sources: &Sources) -> Result<String, Strin
         .quotes
         .get(key)
         .ok_or_else(|| format!("{key} is cited, but no corpus entry defines it"))?;
+    let shown = escape_html(&renamed(&quote.excerpt, &sources.config.corpus.renames));
+    if prefix == "O-" {
+        return Ok(format!(
+            "<div class=\"acta-option\">\n\n<p class=\"acta-option-label\">Selected option</p>\n\n{}\n\n<p class=\"acta-attribution\">{}</p>\n\n</div>\n\n",
+            shown.trim_end(),
+            attribution_text(&quote.class, &quote.confidence, key)
+        ));
+    }
     let mut out = String::new();
-    let shown = renamed(&quote.excerpt, &sources.config.corpus.renames);
-    for line in escape_html(&shown).lines() {
+    for line in shown.lines() {
         if line.is_empty() {
             out.push_str(">\n");
         } else {
@@ -376,7 +383,10 @@ fn derivation(key: &str, sources: &Sources) -> Result<String, String> {
         .derived
         .get(key)
         .ok_or_else(|| format!("{key} is cited, but no derived statement defines it"))?;
-    Ok(attribution("Derived", &statement.confidence, key))
+    Ok(format!(
+        "<p class=\"acta-derived\">{}</p>\n\n",
+        attribution_text("Derived", &statement.confidence, key)
+    ))
 }
 
 fn index(which: &str, sources: &Sources, here: &str) -> Result<String, String> {
@@ -614,7 +624,11 @@ fn relative(here: &str, there: &str) -> String {
 }
 
 fn attribution(class: &str, confidence: &str, key: &str) -> String {
-    format!("> — {class} · {confidence} · {key}\n\n")
+    format!("> {}\n\n", attribution_text(class, confidence, key))
+}
+
+fn attribution_text(class: &str, confidence: &str, key: &str) -> String {
+    format!("— {class} · {confidence} · {key}")
 }
 
 /// Escape angle brackets and ampersands outside code spans, so verbatim text

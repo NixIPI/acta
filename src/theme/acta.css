@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: CC0-1.0
- * SPDX-FileContributor: Jaxxen and Acta contributors
+ * SPDX-FileContributor: Jaxxen & Acta contributors
  */
 
 /* Rendered into a book by `acta theme`; edit acta.kdl or Acta, not this file.
@@ -14,8 +14,9 @@
 }
 
 .content blockquote.provenance {
-    border-inline-start: 3px solid var(--acta-muted);
+    border-inline-start: 3px solid var(--acta-stated);
     padding-inline-start: 1rem;
+    font-style: italic;
 }
 
 .content blockquote.provenance a {
@@ -23,23 +24,33 @@
     text-underline-offset: 3px;
 }
 
-.content blockquote.provenance > p:last-child {
+.content blockquote.provenance > p:last-child,
+.content .acta-option > p:last-child,
+.content .acta-derived {
     font-size: 0.85em;
+    font-style: normal;
     opacity: 0.8;
     text-decoration: none;
 }
 
-.content blockquote.provenance[data-class="stated"] {
-    border-inline-start-color: var(--acta-stated);
+.content .acta-option {
+    border: 1px solid var(--acta-selected);
+    border-radius: 6px;
+    padding: 0.25rem 1rem;
+    margin-block: 1rem;
+    background: var(--acta-id-background);
 }
 
-.content blockquote.provenance[data-class="selected"] {
-    border-inline-start-color: var(--acta-selected);
+.content .acta-option-label {
+    font-size: 0.75em;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    opacity: 0.8;
 }
 
-.content blockquote.provenance[data-class="derived"] {
-    border-inline-start-color: var(--acta-derived);
-    border-inline-start-style: dashed;
+.content .acta-derived {
+    color: var(--acta-derived);
+    margin-block: 0.5rem;
 }
 
 .provenance-ref {
@@ -49,7 +60,7 @@
     margin-inline-start: 0.15em;
 }
 
-html[data-provenance="refs"] .content blockquote.provenance {
+html[data-provenance="refs"] .content .provenance {
     display: none;
 }
 

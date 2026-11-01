@@ -14,7 +14,6 @@ pub mod corpus;
 pub mod data;
 pub mod ids;
 pub mod kdl_io;
-pub mod legacy;
 pub mod matching;
 pub mod render;
 pub mod requirements;

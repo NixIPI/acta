@@ -23,10 +23,19 @@ pub fn run(repository: &Repository) -> Result<Report, String> {
     let config = repository.shared();
     let files = corpus::load_all(&config.corpus_dir())?;
     let patterns = ids::Patterns::all(repository);
+    let mut confirmed_only = Vec::new();
     let mut scan = book::Scan::default();
     let mut id_scans = Vec::new();
     for book_config in &repository.books {
         let found = book::scan(book_config)?;
+        if book_config.ids.require_confirmed {
+            let cites: Vec<(String, std::path::PathBuf)> = found
+                .derived
+                .iter()
+                .map(|c| (c.key.clone(), c.file.clone()))
+                .collect();
+            confirmed_only.push((book_config.label().to_string(), cites));
+        }
         scan.citations.extend(found.citations);
         scan.derived.extend(found.derived);
         scan.hand_written.extend(found.hand_written);
@@ -124,6 +133,22 @@ pub fn run(repository: &Repository) -> Result<Report, String> {
             }
             if derivations.insert(derived.key.clone(), name).is_some() {
                 problems.push(format!("{name}: {} is defined twice", derived.key));
+            }
+        }
+    }
+
+    let confidence_of: BTreeMap<&str, &str> = files
+        .values()
+        .flat_map(|f| f.derived.iter())
+        .map(|d| (d.key.as_str(), d.confidence.as_str()))
+        .collect();
+    for (book, cites) in &confirmed_only {
+        for (key, file) in cites {
+            if confidence_of.get(key.as_str()) == Some(&corpus::UNCONFIRMED) {
+                problems.push(format!(
+                    "{}: cites {key}, which is unconfirmed, and {book} requires confirmed statements",
+                    file.display()
+                ));
             }
         }
     }

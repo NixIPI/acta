@@ -21,8 +21,12 @@ specification.
 - [x] Provenance for every requirement and commitment, verified against the
       archive.
 - [ ] Hosting.
-- [ ] The age-plugin-fido2-rk specification adopts Acta.
-- [ ] Nihil adopts Acta.
+- [x] The age-plugin-fido2-rk specification adopts Acta, in NixIPI-Spec.
+- [x] Nihil adopts Acta, in NixIPI-Spec: its corpus and data layer migrated to
+      KDL, and `toml` and `acta migrate` dropped.
+- [x] Only quotations render as blockquotes; `unopposed` renamed `unconfirmed`;
+      a book may refuse unconfirmed statements; an unseen statement may be
+      recorded unconfirmed.
 - [x] Several books in one repository, specified and built.
 - [x] Selected options recorded apart from quotations; a requirement list per
       book for an implementation's CI.
@@ -32,8 +36,8 @@ specification.
 The books of Acta, Nihil and age-plugin-fido2-rk move into one repository,
 NixIPI-Spec, in this order:
 
-1. Several books in one repository, in Acta.
-2. Acta's book, then Nihil's, into NixIPI-Spec. Nihil's corpus and data layer
+1. [x] Several books in one repository, in Acta.
+2. [x] Acta's book, then Nihil's, into NixIPI-Spec. Nihil's corpus and data layer
    are migrated to KDL on the way, and Acta then drops its `toml` dependency and
    `acta migrate`, before NixIPI-Spec's first commit.
 3. NixIPI-Spec on GitLab. Like Acta, and Nihil once hosted, it runs no GitLab

@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: CC0-1.0
- * SPDX-FileContributor: Jaxxen and Acta contributors
+ * SPDX-FileContributor: Jaxxen & Acta contributors
  */
 
 /* Rendered into a book by `acta theme`; edit acta.kdl or Acta, not this file. */
@@ -12,9 +12,13 @@
     var STORAGE_KEY = "acta-provenance-mode";
     var CLASSES = ["stated", "selected", "derived"];
 
-    /* A provenance block is a blockquote whose last paragraph starts with an
-     * em dash: the attribution. */
+    /* A provenance block is a quotation's blockquote, a selected option's box or
+     * a derived statement's line, whose last paragraph starts with an em dash:
+     * the attribution. */
     function attributionOf(quote) {
+        if (quote.classList.contains("acta-derived")) {
+            return quote;
+        }
         var paragraphs = quote.querySelectorAll(":scope > p");
         if (paragraphs.length < 1) {
             return null;
@@ -41,7 +45,7 @@
         appendix.appendChild(list);
         var n = 0;
 
-        content.querySelectorAll("blockquote").forEach(function (quote) {
+        content.querySelectorAll("blockquote, .acta-option, .acta-derived").forEach(function (quote) {
             var attribution = attributionOf(quote);
             if (!attribution) {
                 return;
@@ -61,10 +65,14 @@
             var body = quote.cloneNode(true);
             body.removeAttribute("id");
             var bodyAttribution = attributionOf(body);
-            if (bodyAttribution) {
+            var text = body.innerHTML;
+            if (bodyAttribution === body) {
+                text = "";
+            } else if (bodyAttribution) {
                 bodyAttribution.remove();
+                text = body.innerHTML;
             }
-            item.innerHTML = body.innerHTML +
+            item.innerHTML = text +
                 '<span class="provenance-attribution">' +
                 attribution.innerHTML + "</span>";
             list.appendChild(item);
