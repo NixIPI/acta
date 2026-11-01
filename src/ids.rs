@@ -300,10 +300,12 @@ pub fn scan_text(text: &str, file: &Path, patterns: &Patterns, scan: &mut Scan) 
 
 /// An unescaped `{{#quote}}`, `{{#derived}}` or `{{#data}}` directive.
 fn cites(line: &str) -> bool {
-    ["{{#quote ", "{{#derived ", "{{#data "].iter().any(|open| {
-        line.match_indices(open)
-            .any(|(at, _)| !line[..at].ends_with('\\'))
-    })
+    ["{{#quote ", "{{#option ", "{{#derived ", "{{#data "]
+        .iter()
+        .any(|open| {
+            line.match_indices(open)
+                .any(|(at, _)| !line[..at].ends_with('\\'))
+        })
 }
 
 /// Every definition with the statement that follows it, for the indexes.

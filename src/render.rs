@@ -146,6 +146,7 @@ fn gather(node: &Value, index: &mut Index, sources: &Sources) {
                         .push((id, statement, name.to_string(), path.to_string()));
                 }
                 let mut keys = named(content, "{{#quote ");
+                keys.extend(named(content, "{{#option "));
                 keys.extend(named(content, "{{#derived "));
                 for table in named(content, "{{#data ") {
                     let file = sources
@@ -253,6 +254,7 @@ fn walk(node: &mut Value, sources: &Sources, here: &str) -> Result<(), String> {
 fn expand(content: &str, sources: &Sources, here: &str) -> Result<String, String> {
     const DATA: &str = "{{#data ";
     const QUOTE: &str = "{{#quote ";
+    const OPTION: &str = "{{#option ";
     const DERIVED: &str = "{{#derived ";
     const INDEX: &str = "{{#index ";
     const CLOSE: &str = "}}";
@@ -260,7 +262,7 @@ fn expand(content: &str, sources: &Sources, here: &str) -> Result<String, String
     let mut out = String::with_capacity(content.len());
     let mut rest = content;
     loop {
-        let next = [DATA, QUOTE, DERIVED, INDEX]
+        let next = [DATA, QUOTE, OPTION, DERIVED, INDEX]
             .iter()
             .filter_map(|open| rest.find(open).map(|at| (at, *open)))
             .min_by_key(|(at, _)| *at);
@@ -277,7 +279,8 @@ fn expand(content: &str, sources: &Sources, here: &str) -> Result<String, String
         out.push_str(&rest[..start]);
         out.push_str(&match open {
             DATA => table(name, sources)?,
-            QUOTE => quotation(name, sources)?,
+            QUOTE => quotation(name, "Q-", sources)?,
+            OPTION => quotation(name, "O-", sources)?,
             DERIVED => derivation(name, sources)?,
             _ => index(name, sources, here)?,
         });
@@ -305,8 +308,10 @@ fn table(name: &str, sources: &Sources) -> Result<String, String> {
     if let Some(key) = &data.provenance {
         out.push_str(&if key.starts_with("D-") {
             derivation(key, sources)?
+        } else if key.starts_with("O-") {
+            quotation(key, "O-", sources)?
         } else {
-            quotation(key, sources)?
+            quotation(key, "Q-", sources)?
         });
     }
     out.push_str(&format!("| {} |\n", headers.join(" | ")));
@@ -335,7 +340,19 @@ fn table(name: &str, sources: &Sources) -> Result<String, String> {
     Ok(out)
 }
 
-fn quotation(key: &str, sources: &Sources) -> Result<String, String> {
+/// A quotation (`Q-`, from `{{#quote}}`) or a selected option (`O-`, from
+/// `{{#option}}`): each directive refuses the other's key.
+fn quotation(key: &str, prefix: &str, sources: &Sources) -> Result<String, String> {
+    if !key.starts_with(prefix) {
+        let (wanted, article) = if prefix == "O-" {
+            ("option", "an")
+        } else {
+            ("quote", "a")
+        };
+        return Err(format!(
+            "{key} is cited with {{{{#{wanted}}}}}, which takes {article} {prefix} key"
+        ));
+    }
     let quote = sources
         .quotes
         .get(key)
@@ -412,7 +429,7 @@ fn listing(rows: &[Row], here: &str, heading: &str) -> String {
 
 /// A statement's links reduced to their text: a chapter's relative links do
 /// not resolve from the index.
-fn unlinked(text: &str) -> String {
+pub fn unlinked(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     let mut rest = text;
     while let Some(open) = rest.find('[') {
@@ -680,6 +697,10 @@ mod tests {
             "a `{{#quote Q-000000}}` b"
         );
         assert!(expand("{{#quote Q-000000}}", &sources, "x.md").is_err());
+        let wrong = expand("{{#option Q-000000}}", &sources, "x.md").unwrap_err();
+        assert!(wrong.contains("takes an O- key"));
+        let wrong = expand("{{#quote O-000000}}", &sources, "x.md").unwrap_err();
+        assert!(wrong.contains("takes a Q- key"));
         assert_eq!(
             crate::book::named("\\{{#quote Q-1}} {{#quote Q-2}}", "{{#quote "),
             vec!["Q-2"]

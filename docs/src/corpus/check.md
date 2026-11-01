@@ -14,11 +14,13 @@ run it where no archive exists or ever will.
 
 {{#derived D-cbfbab}}
 
-**A-cli-6e2edf** — It refuses:
+{{#quote Q-d43bb2}}
 
-- a quotation whose excerpt no longer matches its entry, or whose class or
-  confidence is unknown;
-- a key whose prefix does not fit its class, or that is defined twice;
+**A-cli-984011** — It refuses:
+
+- a quotation or selected option whose excerpt no longer matches its entry, or
+  whose confidence is unknown;
+- a key whose prefix does not fit its record, or that is defined twice;
 - a cited key nothing defines, and a defined key nothing cites;
 - a fix that matches nothing in its entry;
 - an option still carrying the `(Recommended)` tag in its text;

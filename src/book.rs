@@ -27,6 +27,8 @@ pub struct Scan {
     pub citations: Vec<Citation>,
     pub derived: Vec<Citation>,
     pub hand_written: Vec<HandWritten>,
+    /// A key cited with the other kind's directive: `{{#quote O-…}}`, `{{#option Q-…}}`.
+    pub misdirected: Vec<String>,
 }
 
 pub fn scan(config: &Config) -> Result<Scan, String> {
@@ -39,11 +41,19 @@ pub fn scan(config: &Config) -> Result<Scan, String> {
             .strip_prefix(&config.root)
             .unwrap_or(&file)
             .to_path_buf();
-        for key in named(&text, "{{#quote ") {
-            scan.citations.push(Citation {
-                key,
-                file: shown.clone(),
-            });
+        for (open, prefix, article) in [("{{#quote ", "Q-", "a"), ("{{#option ", "O-", "an")] {
+            for key in named(&text, open) {
+                if !key.starts_with(prefix) {
+                    scan.misdirected.push(format!(
+                        "{}: {key} is cited with {open}…}}}}, which takes {article} {prefix} key",
+                        shown.display()
+                    ));
+                }
+                scan.citations.push(Citation {
+                    key,
+                    file: shown.clone(),
+                });
+            }
         }
         for key in named(&text, "{{#derived ") {
             scan.derived.push(Citation {

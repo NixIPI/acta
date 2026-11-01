@@ -17,4 +17,5 @@ pub mod kdl_io;
 pub mod legacy;
 pub mod matching;
 pub mod render;
+pub mod requirements;
 pub mod theme;

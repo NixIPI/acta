@@ -7,7 +7,7 @@
 Acta makes a specification show who decided what. The name is Latin for the
 record of what was done and decided.
 
-{{#quote O-e5e4e0}}
+{{#option O-e5e4e0}}
 
 > **Acta is unstable.** It was built because two books needed it at once, from
 > one conversation's decisions, and its formats, commands and rules will change
@@ -44,7 +44,7 @@ Acta has two halves:
 - **`mdbook-acta`**, an mdBook preprocessor, renders the quotes, the derived
   statements, the data tables and the indexes into the book.
 
-{{#quote O-cab1bb}}
+{{#option O-cab1bb}}
 
 This book is written with Acta and checked by it. It describes Acta as it
 stands, and like every book Acta serves, it is the source: Acta's code

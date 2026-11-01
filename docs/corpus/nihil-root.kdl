@@ -28,10 +28,10 @@ entry "2026-08-31T06:26:29.509Z" {
     option "Careful prose, no formal marking" {
         description "Write precisely and trust the reader. Fastest to author and reads best — and there is then no mechanical answer to which parts the code must conform to, which is the thing spec-first depends on."
     }
-    quote Q-cb5a0f class=Stated confidence=confirmed {
+    quote Q-cb5a0f confidence=confirmed {
         excerpt "[...] Human quotes will be documented; RFC 2119 statements will be derived from said quotes and resolutions in a conversation and be documented alongside. [...]"
     }
-    quote Q-446129 class=Stated confidence=confirmed {
+    quote Q-446129 confidence=confirmed {
         excerpt #"[...] I think honesty is important here and we should have a page at the end that explains how this format of documentation is working; and in small, fine text at the bottom of each page we should have a notice of "Documentation assisted by AI—fact-check from the quotes and the code."."#
     }
 }
@@ -51,7 +51,7 @@ entry "2026-08-31T06:26:29.509Z" {
     option "Single file, as now" {
         description "Keep DESIGN.md and grow it. Nothing to set up and everything is in one place — and r3 is already four times r2's length, which is past the point a single file is navigable."
     }
-    quote O-f785ab class=Selected confidence=confirmed {
+    selected O-f785ab confidence=confirmed {
         excerpt #"""
             mdBook plus a machine-readable data layer
 
@@ -80,7 +80,7 @@ entry "2026-08-31T06:41:20.053Z" {
     option "Three markers, plus a confidence note" {
         description "The three classes, and Derived requirements additionally note whether they were explicitly confirmed or accepted by silence. Maximum precision about what you actually agreed to — and it is a fourth axis on every requirement."
     }
-    quote O-ab78a9 class=Selected confidence=confirmed {
+    selected O-ab78a9 confidence=confirmed {
         excerpt #"""
             Three markers, plus a confidence note
 
@@ -101,7 +101,7 @@ entry "2026-08-31T07:27:43.21Z" {
     option "Five very coarse areas" {
         description "model, policy, runtime, interface, system. Almost impossible to get wrong and the taxonomy will never need revising — and the area carries so little information that IDs are effectively opaque, which is most of the reason to include it."
     }
-    quote Q-9f5298 class=Stated confidence=confirmed {
+    quote Q-9f5298 confidence=confirmed {
         excerpt "[...] the hex is the source of truth, the type is editable and purely for recognizability."
     }
 }

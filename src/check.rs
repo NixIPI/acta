@@ -30,6 +30,7 @@ pub fn run(repository: &Repository) -> Result<Report, String> {
         scan.citations.extend(found.citations);
         scan.derived.extend(found.derived);
         scan.hand_written.extend(found.hand_written);
+        scan.misdirected.extend(found.misdirected);
         id_scans.push((book_config, ids::scan(book_config, &patterns)?));
     }
     let mut problems: Vec<String> = Vec::new();
@@ -66,8 +67,13 @@ pub fn run(repository: &Repository) -> Result<Report, String> {
                 };
                 if !well_formed(&quote.key, prefix) {
                     problems.push(format!(
-                        "{name}: {:?} is not a {prefix}- key; a {} quotation carries {prefix}-",
-                        quote.key, quote.class
+                        "{name}: {:?} is not a {prefix}- key; a {} carries {prefix}-",
+                        quote.key,
+                        if prefix == config::OPTION {
+                            "selected option"
+                        } else {
+                            "quotation"
+                        }
                     ));
                 }
                 if !corpus_hexes.insert(ids::hex_of(&quote.key)) {
@@ -155,6 +161,8 @@ pub fn run(repository: &Repository) -> Result<Report, String> {
         }
     }
 
+    problems.extend(scan.misdirected.iter().cloned());
+
     for quote in &scan.hand_written {
         let fields: Vec<&str> = quote.attribution.split('·').map(str::trim).collect();
         let source = fields.get(2).copied().unwrap_or_default();
@@ -165,8 +173,13 @@ pub fn run(repository: &Repository) -> Result<Report, String> {
                 quote.attribution
             ));
         } else if well_formed(source, config::QUOTE) || well_formed(source, config::OPTION) {
+            let directive = if well_formed(source, config::OPTION) {
+                "option"
+            } else {
+                "quote"
+            };
             problems.push(format!(
-                "{}: {source} belongs in the corpus; cite it with {{{{#quote {source}}}}}",
+                "{}: {source} belongs in the corpus; cite it with {{{{#{directive} {source}}}}}",
                 quote.file.display()
             ));
         }
@@ -186,6 +199,7 @@ pub fn run(repository: &Repository) -> Result<Report, String> {
     for book_config in &repository.books {
         problems.extend(theme::check(book_config)?);
         problems.extend(twins(book_config)?);
+        problems.extend(crate::requirements::check(book_config)?);
     }
 
     if !problems.is_empty() {
@@ -211,8 +225,9 @@ pub fn run(repository: &Repository) -> Result<Report, String> {
         lines.push(format!("books: ok ({})", names.join(", ")));
     }
     lines.push(format!(
-        "corpus: ok ({} quotations, {} derived, across {} file(s), all cited)",
-        quotations.len(),
+        "corpus: ok ({} quotations, {} selected options, {} derived, across {} file(s), all cited)",
+        quotations.keys().filter(|k| k.starts_with("Q-")).count(),
+        quotations.keys().filter(|k| k.starts_with("O-")).count(),
         derivations.len(),
         files.len()
     ));

@@ -24,6 +24,8 @@ specification.
 - [ ] The age-plugin-fido2-rk specification adopts Acta.
 - [ ] Nihil adopts Acta.
 - [x] Several books in one repository, specified and built.
+- [x] Selected options recorded apart from quotations; a requirement list per
+      book for an implementation's CI.
 
 ## NixIPI-Spec
 

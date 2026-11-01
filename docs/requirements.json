@@ -1,0 +1,791 @@
+{
+  "book": null,
+  "requirements": [
+    {
+      "chapter": "config/acta-kdl.md",
+      "check": null,
+      "id": "A-config-99cb91",
+      "statement": "`acta` and `mdbook-acta` both find `acta.kdl` by walking up from where they start: the current directory, `--root` where given, or the book's directory for the preprocessor. Every path in it is relative to the file."
+    },
+    {
+      "chapter": "config/acta-kdl.md",
+      "check": null,
+      "id": "A-config-7dc6b4",
+      "statement": "A repository has one `acta.kdl`, at its root, and one or more books. Each book is a `book` node, which sets the book's chapters, data directory, identifier prefixes, areas, retired list, theme directory and footer. Settings outside the `book` nodes apply to every book."
+    },
+    {
+      "chapter": "config/acta-kdl.md",
+      "check": null,
+      "id": "A-config-f266a1",
+      "statement": "A `book` node without a name is the repository's only book, and its `ids` and `theme` stay at the top of the file, as they were before a repository could hold several books. A repository with several books names every one, and nests each book's `ids` and `theme` in its node."
+    },
+    {
+      "chapter": "config/acta-kdl.md",
+      "check": null,
+      "id": "A-config-3369f8",
+      "statement": "`ids` → `require-provenance` and `theme` → `header` sit in a book's `ids` and `theme`, so they too are set per book."
+    },
+    {
+      "chapter": "config/acta-kdl.md",
+      "check": null,
+      "id": "A-config-d5b86e",
+      "statement": "A book's name is lowercase letters, digits and hyphens, starting with a letter. It is the book's directory in the site, and what `lib.mkBook` takes to build it."
+    },
+    {
+      "chapter": "config/acta-kdl.md",
+      "check": null,
+      "id": "A-config-5e7601",
+      "statement": "A named book sets its `src` and `data`. Only an unnamed book takes the defaults, so no two books can fall back to the same directory."
+    },
+    {
+      "chapter": "config/acta-kdl.md",
+      "check": null,
+      "id": "A-config-86a785",
+      "statement": "A book's mdBook configuration, `book.toml`, sits in the directory holding its `src`."
+    },
+    {
+      "chapter": "config/acta-kdl.md",
+      "check": null,
+      "id": "A-config-378056",
+      "statement": "The corpus directory is the repository's: `corpus` → `dir` names it. Where the only book is unnamed, `book` → `corpus` may name it instead, as it did before."
+    },
+    {
+      "chapter": "config/acta-kdl.md",
+      "check": null,
+      "id": "A-config-9f9577",
+      "statement": "Every file Acta owns is KDL 2: `acta.kdl`, corpus files, data files and fix files. A file another tool requires stays in that tool's format: mdBook's `book.toml`, Cargo's manifest, GitLab's pipeline and Nix's lock file."
+    },
+    {
+      "chapter": "config/acta-kdl.md",
+      "check": null,
+      "id": "A-config-297874",
+      "statement": "An unknown section, setting, property or child is refused rather than ignored, so a misspelled setting cannot silently fall back to a default."
+    },
+    {
+      "chapter": "corpus/archives.md",
+      "check": null,
+      "id": "A-archive-b2469f",
+      "statement": "An archive lives outside the repository and is never committed. It holds tool output, file contents and the assistant's drafts, and only a small part of it is the author speaking."
+    },
+    {
+      "chapter": "corpus/archives.md",
+      "check": null,
+      "id": "A-archive-dd55b0",
+      "statement": "Whoever extracts asks the author for the archive's path and reads nothing else outside the repository. A path is never guessed."
+    },
+    {
+      "chapter": "corpus/archives.md",
+      "check": null,
+      "id": "A-archive-a270c1",
+      "statement": "A record is a user line that is not marked as meta and carries a timestamp: either the author's typed message or a set of answers to a question tool. Assistant lines are never records."
+    },
+    {
+      "chapter": "corpus/archives.md",
+      "check": null,
+      "id": "A-archive-28032e",
+      "statement": "Text the harness wrote is skipped: slash commands and their output, command caveats, interruptions, task notifications and system reminders. None of it was written by the author."
+    },
+    {
+      "chapter": "corpus/archives.md",
+      "check": null,
+      "id": "A-archive-79e742",
+      "statement": "Each answered question is its own record, sharing the round's timestamp. A skipped question has no record, because skipping decided nothing."
+    },
+    {
+      "chapter": "corpus/archives.md",
+      "check": null,
+      "id": "A-archive-a17bde",
+      "statement": "An answer that matches an offered label is a choice. Anything else is typed text."
+    },
+    {
+      "chapter": "corpus/archives.md",
+      "check": null,
+      "id": "A-archive-ebefa5",
+      "statement": "A partly written last line, normal in a live archive, is ignored rather than refused."
+    },
+    {
+      "chapter": "corpus/archives.md",
+      "check": null,
+      "id": "A-archive-10645e",
+      "statement": "A multi-select answer that arrives as one comma-joined string is split where its trailing parts are offered labels, longest label first, so a label that itself holds a comma survives. Whatever comes before the labels is typed text."
+    },
+    {
+      "chapter": "corpus/archives.md",
+      "check": null,
+      "id": "A-archive-c7a28f",
+      "statement": "A compaction summary is not a record. It arrives as a user line, marked `isCompactSummary` or `isVisibleInTranscriptOnly`, but the assistant wrote it."
+    },
+    {
+      "chapter": "corpus/archives.md",
+      "check": null,
+      "id": "A-archive-c2bc3f",
+      "statement": "An answer the harness wrote in the author's place, because they sent a message instead of answering, is not a record."
+    },
+    {
+      "chapter": "corpus/archives.md",
+      "check": null,
+      "id": "A-archive-43534a",
+      "statement": "A message the author typed while the assistant was working, delivered into the running turn as a queued command, is a record like any other message."
+    },
+    {
+      "chapter": "corpus/archives.md",
+      "check": null,
+      "id": "A-archive-0aeb88",
+      "statement": "An archive's path is never recorded in the repository: not in the book, not in its root documents, and not in a commit."
+    },
+    {
+      "chapter": "corpus/archives.md",
+      "check": null,
+      "id": "A-archive-5a0f93",
+      "statement": "An entry may hold an archive's path where the author's own words name one, because an entry is kept whole. Nothing the book shows may: `acta check` refuses an excerpt, or a derived statement shown whole, that holds a `.jsonl` path, and the path is cut with `[...]`."
+    },
+    {
+      "chapter": "corpus/check.md",
+      "check": null,
+      "id": "A-cli-63b948",
+      "statement": "`acta check` reads nothing outside the repository, so CI can run it where no archive exists or ever will."
+    },
+    {
+      "chapter": "corpus/check.md",
+      "check": null,
+      "id": "A-cli-984011",
+      "statement": "It refuses:"
+    },
+    {
+      "chapter": "corpus/check.md",
+      "check": null,
+      "id": "A-cli-9023c8",
+      "statement": "A data file's `provenance` node names a corpus key and carries neither a quote nor a class nor a confidence of its own."
+    },
+    {
+      "chapter": "corpus/check.md",
+      "check": null,
+      "id": "A-cli-d79edd",
+      "statement": "`acta check`, `acta allocate`, `acta theme` and `acta export` act on every book in the repository at once. The corpus commands name no book, because the corpus is the repository's."
+    },
+    {
+      "chapter": "corpus/extraction.md",
+      "check": null,
+      "id": "A-cli-ca5138",
+      "statement": "`acta find` lists an archive's records, one line each: the timestamp, whether it is a message or an answer and to which question, and the start of what was said or picked. `--answers` and `--messages` narrow the list, and `--grep` matches case-insensitively across the question, the text and the options."
+    },
+    {
+      "chapter": "corpus/extraction.md",
+      "check": null,
+      "id": "A-cli-b3e5d2",
+      "statement": "`--time` narrows `acta find` to the records whose timestamp starts with it, and `--full` prints each record whole, as a corpus entry, so an excerpt can be written against the exact text."
+    },
+    {
+      "chapter": "corpus/extraction.md",
+      "check": null,
+      "id": "A-cli-1d0015",
+      "statement": "`acta add` builds the entry for the record at `--time`, with `--question` to choose among the answers of one round. It refuses a time that names no record or several."
+    },
+    {
+      "chapter": "corpus/extraction.md",
+      "check": null,
+      "id": "A-cli-a5d95c",
+      "statement": "`acta add` records a selected option when given `--chose`, and a quotation otherwise; it takes no `--class`."
+    },
+    {
+      "chapter": "corpus/extraction.md",
+      "check": null,
+      "id": "A-cli-2c0004",
+      "statement": "An entry already in the corpus must still be what the archive says, or `acta add` refuses: one of the two was edited by hand."
+    },
+    {
+      "chapter": "corpus/extraction.md",
+      "check": null,
+      "id": "A-cli-18daa0",
+      "statement": "`--chose` records which option a typed answer picked by number, and must name an offered label. `--fixes` takes a KDL file of `fix` nodes, each with `from` and `to`."
+    },
+    {
+      "chapter": "corpus/extraction.md",
+      "check": null,
+      "id": "A-cli-7e57c5",
+      "statement": "`acta add` allocates the key from the shared pool, `O-` for Selected and `Q-` otherwise, checks the excerpt against the entry, and writes nothing if the excerpt fails. It prints the key to cite."
+    },
+    {
+      "chapter": "corpus/extraction.md",
+      "check": null,
+      "id": "A-cli-8e6a4c",
+      "statement": "`acta derive` records a statement against the answer that accepted it. The answer must exist at `--time`, and where `--chose` is given, the answer must have chosen it or typed it. Where `--chose` names an offered option, the statement must be word for word that option's description, its label, both, or the question, and `acta verify` checks the same against the archive."
+    },
+    {
+      "chapter": "corpus/extraction.md",
+      "check": null,
+      "id": "A-cli-f02792",
+      "statement": "`acta cut --key <key> --excerpt <file>` records an excerpt of a quotation, a selected option or a derived statement, checked as Records that go stale requires."
+    },
+    {
+      "chapter": "corpus/extraction.md",
+      "check": null,
+      "id": "A-cli-d719b2",
+      "statement": "`--fixes` on `acta cut` records fixes on the entry of the quotation or selected option before the new excerpt is checked, so an excerpt can show a phrase replaced in brackets."
+    },
+    {
+      "chapter": "corpus/extraction.md",
+      "check": null,
+      "id": "A-cli-9b8003",
+      "statement": "`acta verify --corpus <name> --archive <file>` rebuilds every entry of that corpus file from the archive and compares, and confirms every derived record's accepting answer exists. It is run whenever an archive is at hand; CI has none."
+    },
+    {
+      "chapter": "corpus/extraction.md",
+      "check": null,
+      "id": "A-cli-8c3f59",
+      "statement": "`--corpus` takes a bare name, resolved to `<name>.kdl` in the corpus directory, or a path. A path outside the corpus directory is refused, because nothing would ever cite it."
+    },
+    {
+      "chapter": "corpus/files.md",
+      "check": null,
+      "id": "A-corpus-f6836a",
+      "statement": "The corpus is one KDL file per conversation, in the corpus directory `acta.kdl` names. A chapter never carries a quote's words; it cites the quote by key."
+    },
+    {
+      "chapter": "corpus/files.md",
+      "check": null,
+      "id": "A-corpus-b6ce84",
+      "statement": "A derived record holds its key, its confidence, the statement as the author read it, the time and question of the accepting answer, the option that accepted it where one did, and, once cut, its excerpt."
+    },
+    {
+      "chapter": "corpus/files.md",
+      "check": null,
+      "id": "A-corpus-e5c1c4",
+      "statement": "An entry is one message or one answer, kept whole. It holds the time it was sent, the question it answered, the options offered with their recommendation flags, the labels the author chose, the author's typed text, the silent fixes that apply to it, and every quotation and selected option the book takes from it."
+    },
+    {
+      "chapter": "corpus/files.md",
+      "check": null,
+      "id": "A-corpus-c58fb0",
+      "statement": "In a corpus file, a quotation is a `quote` node with its `Q-` key, its confidence and its excerpt, and a selected option is a `selected` node with its `O-` key, its confidence and its excerpt. Neither carries a class, because the node says which it is."
+    },
+    {
+      "chapter": "corpus/files.md",
+      "check": null,
+      "id": "A-corpus-9f200b",
+      "statement": "One entry can carry several records: a typed answer that picked an option backs a quotation of the typing and a selected option of the choice."
+    },
+    {
+      "chapter": "corpus/files.md",
+      "check": null,
+      "id": "A-corpus-a40d28",
+      "statement": "Every book in a repository shares its one corpus. An entry is cited by whichever books quote it, and every entry is cited by at least one book."
+    },
+    {
+      "chapter": "corpus/files.md",
+      "check": null,
+      "id": "A-corpus-828e3d",
+      "statement": "`acta` writes corpus files itself rather than through a serializer, so the author's words sit in the file unescaped wherever KDL allows: multi-line text as an indented raw block, text holding quotes or backslashes as a raw string. A string is written in a form only after that form is proven to parse back to the same text; otherwise it is fully escaped. Every write is read back whole and compared, and a write that would not reproduce its records is refused."
+    },
+    {
+      "chapter": "corpus/files.md",
+      "check": null,
+      "id": "A-corpus-1e8f16",
+      "statement": "An existing corpus file keeps its leading comment block. A new one opens with `corpus` → `header` from `acta.kdl`, which is where a book puts its license header."
+    },
+    {
+      "chapter": "corpus/files.md",
+      "check": null,
+      "id": "A-corpus-d7574c",
+      "statement": "Timestamps are kept as the archive wrote them. Two timestamps are the same moment when they differ only in trailing zeros of their fractional seconds."
+    },
+    {
+      "chapter": "corpus/files.md",
+      "check": null,
+      "id": "A-corpus-5d9b7b",
+      "statement": "`acta migrate` converts the TOML corpus and data files Nihil's tools wrote into KDL beside the originals. It converts a leading SPDX comment into a block comment and other leading comments into line comments, and writes nothing unless the KDL form parses back to the same records as the TOML."
+    },
+    {
+      "chapter": "corpus/files.md",
+      "check": null,
+      "id": "A-corpus-b10633",
+      "statement": "`acta import` copies quotations, selected options and derived records from another book's corpus file, keys unchanged, together with the entries they come from. Each imported excerpt is checked against its entry on the way in, an entry already present must match exactly, and a key whose hex this book has already spent is refused."
+    },
+    {
+      "chapter": "engineering/ci.md",
+      "check": null,
+      "id": "A-project-5a60e5",
+      "statement": "`.gitlab-ci.yml` defines the pipeline, and every job is a command pinned by the flake lock: formatting, clippy, shellcheck, `acta check`, `nix flake check`, the unit tests, and builds of Acta and this book."
+    },
+    {
+      "chapter": "engineering/ci.md",
+      "check": null,
+      "id": "A-project-fa52c5",
+      "statement": "`./ci.sh` runs the pipeline's lint, test and build jobs locally, reading each job's script from `.gitlab-ci.yml` so the list lives in one place. A pipeline that differs from `origin/main` is shown and confirmed before it runs."
+    },
+    {
+      "chapter": "engineering/ci.md",
+      "check": null,
+      "id": "A-project-8a8b9c",
+      "statement": "Jobs are for the NixIPI group runner, a shell executor tagged `nix`. Until it exists, GitLab runs no pipeline for Acta: the pipeline's `workflow` rules create none, `.gitlab-ci.yml` keeps every job, and `./ci.sh` runs them locally. Once the runner exists, pipelines run on it again. When NixIPI's shared infrastructure flake exists, Acta takes its pipeline from there."
+    },
+    {
+      "chapter": "engineering/nix.md",
+      "check": null,
+      "id": "A-nix-69ff7b",
+      "statement": "`packages.acta` builds both `acta` and `mdbook-acta` from one Rust crate depending on `kdl`, `serde` and `serde_json`, and on `toml` only to read the files `acta migrate` converts."
+    },
+    {
+      "chapter": "engineering/nix.md",
+      "check": null,
+      "id": "A-nix-c7e638",
+      "statement": "`checks` builds Acta and runs its tests, runs clippy with warnings denied, checks Rust and Nix formatting and `ci.sh`, builds this book, and runs `acta check` on it."
+    },
+    {
+      "chapter": "engineering/nix.md",
+      "check": null,
+      "id": "A-nix-47ff9d",
+      "statement": "`lib.mkBook { pkgs, pname, src, book ? null }` builds one book with mdBook and `mdbook-acta` from the repository at `src`, so `acta.kdl` and the corpus come with it. `book` names the book in `acta.kdl`, and is left out where the only book is unnamed. The build fails on any mdBook warning, because a warning means the page renders wrong."
+    },
+    {
+      "chapter": "engineering/nix.md",
+      "check": null,
+      "id": "A-nix-528f84",
+      "statement": "`lib.mkSite { pkgs, pname, src }` builds every book in the repository side by side, each at `<name>/`, which is where links between books point."
+    },
+    {
+      "chapter": "engineering/nix.md",
+      "check": null,
+      "id": "A-nix-c4e73e",
+      "statement": "Where the only book is unnamed, `lib.mkSite` builds it at the site's root."
+    },
+    {
+      "chapter": "engineering/nix.md",
+      "check": null,
+      "id": "A-nix-f85a39",
+      "statement": "`acta books` prints every book in the repository, one per line: its name, or `-` for an unnamed book, a tab, and the directory holding its `book.toml`, relative to the repository's root. `lib.mkBook` and `lib.mkSite` find a book's directory this way, because Nix cannot read KDL."
+    },
+    {
+      "chapter": "engineering/repository.md",
+      "check": null,
+      "id": "A-project-7f6b52",
+      "statement": "Acta writes no license of its own choosing. Its code is licensed MIT, except its theme sources, which are dedicated to the public domain under CC0 1.0 so that a book may carry them under any terms."
+    },
+    {
+      "chapter": "engineering/repository.md",
+      "check": null,
+      "id": "A-project-27a1a4",
+      "statement": "The canonical repository is `gitlab.com/NixIPI/acta`, mirrored read-only to `github.com/NixIPI/acta`. Contributions and reports go to GitLab."
+    },
+    {
+      "chapter": "engineering/repository.md",
+      "check": null,
+      "id": "A-project-abd6c6",
+      "statement": "Every commit is made and signed by its author. An assistant proposes commits and never creates them."
+    },
+    {
+      "chapter": "engineering/repository.md",
+      "check": null,
+      "id": "A-project-a02153",
+      "statement": "Acta is adopted first by the age-plugin-fido2-rk specification. Nihil moves from its own corpus tools to Acta in a Nihil session, which first brings any change made to Nihil's tools since Acta was extracted."
+    },
+    {
+      "chapter": "engineering/repository.md",
+      "check": null,
+      "id": "A-project-dc3775",
+      "statement": "Acta checks provenance, identifiers and its theme, and nothing else about a repository. SPDX headers and commit scopes stay with each repository's own lints until NixIPI's shared infrastructure takes them."
+    },
+    {
+      "chapter": "engineering/stability.md",
+      "check": null,
+      "id": "A-project-ea1261",
+      "statement": "Acta makes no compatibility promise about its corpus format, its directives, `acta.kdl` or its commands. Any of them may change in any release."
+    },
+    {
+      "chapter": "engineering/stability.md",
+      "check": null,
+      "id": "A-project-a316b5",
+      "statement": "The README, the opening of this book and `acta --help` each say that Acta is unstable and that nobody outside its author's projects should rely on it yet."
+    },
+    {
+      "chapter": "engineering/stability.md",
+      "check": null,
+      "id": "A-project-74f3b7",
+      "statement": "Versions stay below 1.0 while Acta is unstable. A book pins the Acta revision it is checked with through its flake lock, so a change to Acta reaches a book only when that book updates its input."
+    },
+    {
+      "chapter": "engineering/stability.md",
+      "check": null,
+      "id": "A-project-80754b",
+      "statement": "While Acta is below 1.0, a replaced requirement or commitment in this book is removed from its chapter and listed in Retired identifiers, and its hex is never reused. Supersession through a changelog chapter begins at 1.0."
+    },
+    {
+      "chapter": "method/excerpts.md",
+      "check": null,
+      "id": "A-excerpt-54b87a",
+      "statement": "Every cut is marked `[...]`, including one at the start or the end. An excerpt that drops text without the mark does not match its entry and is refused."
+    },
+    {
+      "chapter": "method/excerpts.md",
+      "check": null,
+      "id": "A-excerpt-8f4191",
+      "statement": "A bracket that only adds words, such as `[create a]`, covers nothing of the entry. A bracket that replaces words is a fix, recorded on the entry as `from` and `to`."
+    },
+    {
+      "chapter": "method/excerpts.md",
+      "check": null,
+      "id": "A-excerpt-223f35",
+      "statement": "A fix's `from` appears exactly once in the text it applies to, so a fix names one place. A fix that matches nothing in its entry is refused."
+    },
+    {
+      "chapter": "method/excerpts.md",
+      "check": null,
+      "id": "A-excerpt-b9d1d7",
+      "statement": "A question tool's bare `(Recommended)` tag is not text. It is lifted into the option's `recommended` flag, so it is never quoted. A tag with words of its own, such as `(Recommended for v1)`, is reasoning, and stays in the text."
+    },
+    {
+      "chapter": "method/excerpts.md",
+      "check": null,
+      "id": "A-excerpt-256804",
+      "statement": "A quotation's excerpt is matched against the author's typed words. A selected option's excerpt is matched against the chosen option's label and description together, or either alone."
+    },
+    {
+      "chapter": "method/excerpts.md",
+      "check": null,
+      "id": "A-excerpt-64ff15",
+      "statement": "The space beside a mark is the excerpt's own. A cut or a bracket may have spaces around it whatever the entry has there, and spaces between two marks cover nothing."
+    },
+    {
+      "chapter": "method/excerpts.md",
+      "check": null,
+      "id": "A-excerpt-404a04",
+      "statement": "A name the project has since replaced is shown in brackets wherever the book shows the corpus. `corpus` → `rename` in `acta.kdl` pairs each old name with its replacement, and every excerpt and every derived statement the book shows renders the old name, where it stands as a word of its own, as the new one in brackets. The records keep the words as they were said."
+    },
+    {
+      "chapter": "method/excerpts.md",
+      "check": null,
+      "id": "A-excerpt-5a62b7",
+      "statement": "Where a rename would mislead, the excerpt cuts the old name instead, or a recorded fix replaces the phrase around it."
+    },
+    {
+      "chapter": "method/excerpts.md",
+      "check": null,
+      "id": "A-excerpt-43726e",
+      "statement": "Where `[quotes] tight-em-dash` is on, which is the default, a Stated quote holding an em dash with a space or tab beside it is refused, both in the corpus and in a quote typed into a chapter. A dash at a line break is wrapping, not spacing. Selected options are the assistant's own text and are not checked."
+    },
+    {
+      "chapter": "method/identifiers.md",
+      "check": null,
+      "id": "A-ids-9bb350",
+      "statement": "A requirement identifier is the book's requirement prefix, an area label and six hex digits. The hex is allocated at random, is unique, and is never reused. The area label is mutable and decorative: an identifier whose label differs from its definition's is the same requirement with a stale label, and `acta check` reports it so it can be repaired."
+    },
+    {
+      "chapter": "method/identifiers.md",
+      "check": null,
+      "id": "A-ids-4a3c84",
+      "statement": "Where `acta.kdl` lists areas, a definition's area is one of them."
+    },
+    {
+      "chapter": "method/identifiers.md",
+      "check": null,
+      "id": "A-ids-ca47de",
+      "statement": "A commitment identifier is the book's commitment prefix and six hex digits, with no area label."
+    },
+    {
+      "chapter": "method/identifiers.md",
+      "check": null,
+      "id": "A-ids-64ca02",
+      "statement": "The requirement and commitment prefixes are set per book in `acta.kdl`. A prefix is uppercase letters and digits, starting with a letter, and no two kinds of identifier share one. `Q-`, `O-` and `D-` are fixed by Acta."
+    },
+    {
+      "chapter": "method/identifiers.md",
+      "check": null,
+      "id": "A-ids-e92aa2",
+      "statement": "A definition is the identifier in bold at the start of a line. Every other occurrence is a reference, and a reference names something a book in the repository defines."
+    },
+    {
+      "chapter": "method/identifiers.md",
+      "check": null,
+      "id": "A-ids-77827e",
+      "statement": "Every identifier and corpus key in a repository draws from one pool, whichever book it belongs to, so no hex repeats across books and a hex retired by any book is never allocated again."
+    },
+    {
+      "chapter": "method/identifiers.md",
+      "check": null,
+      "id": "A-ids-dc6898",
+      "statement": "Two books may use the same requirement or commitment prefix. A reference resolves by its hex alone, so a shared prefix is never ambiguous."
+    },
+    {
+      "chapter": "method/identifiers.md",
+      "check": null,
+      "id": "A-ids-3af838",
+      "statement": "Where `ids` → `require-provenance` is on, `acta check` refuses a requirement or commitment with no quote, derived statement or data table cited earlier in its section, a section being everything since the last heading. A `provenance pending` comment counts, and the check reports how many definitions are still pending."
+    },
+    {
+      "chapter": "method/identifiers.md",
+      "check": null,
+      "id": "A-ids-5fcc4c",
+      "statement": "A heading inside a code fence starts no section, and an escaped directive cites nothing."
+    },
+    {
+      "chapter": "method/identifiers.md",
+      "check": null,
+      "id": "A-ids-92b4b1",
+      "statement": "No two identifiers or corpus keys share a hex, whatever kind they are, and a retired hex is never allocated again. `acta check` refuses a collision."
+    },
+    {
+      "chapter": "method/identifiers.md",
+      "check": null,
+      "id": "A-ids-648202",
+      "statement": "A new identifier is written with `??????` in place of its hex, and `acta allocate` replaces every placeholder with a fresh hex from the pool. `acta check` refuses a book with a placeholder left in it."
+    },
+    {
+      "chapter": "method/identifiers.md",
+      "check": null,
+      "id": "A-ids-7f4b80",
+      "statement": "An identifier removed from the book is listed in the retired list `acta.kdl` names, and its hex stays spent. `acta check` refuses a definition or a corpus key wearing a retired hex."
+    },
+    {
+      "chapter": "method/provenance.md",
+      "check": null,
+      "id": "A-corpus-edfa1e",
+      "statement": "A quotation is the author's own words, class **Stated**. A selected option is an option the author picked, class **Selected**, recorded from the option's text, which the assistant wrote; it is never called a quote. A derived statement is class **Derived**. Each carries a confidence of **confirmed** or **unopposed**."
+    },
+    {
+      "chapter": "method/provenance.md",
+      "check": null,
+      "id": "A-corpus-46f639",
+      "statement": "A `Q-` key names the author's own words and nothing else. An option they chose is a selected option under an `O-` key. Where a typed answer picks an option and explains the choice, the two are recorded apart: the choice as a selected option under `O-`, the reasoning as a quotation under `Q-`."
+    },
+    {
+      "chapter": "method/provenance.md",
+      "check": null,
+      "id": "A-corpus-267ed8",
+      "statement": "AI content never carries a `Q-` key, whoever sent it. A pasted summary, a brief carried over from another session or a document generated elsewhere arrives in the author's message but is not the author's writing. A fact that exists only in such material is put to the author as a statement, and their acceptance is recorded as a derived statement."
+    },
+    {
+      "chapter": "method/provenance.md",
+      "check": null,
+      "id": "A-corpus-c70c49",
+      "statement": "A derived statement is recorded in the corpus file of the conversation that accepted it, under a `D-` key, together with the statement as the author read it, its confidence, and the answer that accepted it. A chapter cites it with `\\{{#derived <key>}}`."
+    },
+    {
+      "chapter": "method/provenance.md",
+      "check": null,
+      "id": "A-corpus-dc2266",
+      "statement": "A confidence of **confirmed** names the answer that confirmed it. A statement nobody answered is **unopposed** at best, and a statement the author has not seen is not derived at all: it is a question that has not been asked yet."
+    },
+    {
+      "chapter": "method/stale.md",
+      "check": null,
+      "id": "A-corpus-c98701",
+      "statement": "The words of an entry and the statement of a derived record are never changed after they are recorded. Where part of either has been shown false or gone stale, `acta cut` records an excerpt with that part cut and marked `[...]`, and the book shows the excerpt."
+    },
+    {
+      "chapter": "method/stale.md",
+      "check": null,
+      "id": "A-corpus-665d4d",
+      "statement": "A cut is checked like any excerpt: it matches the record with every omission marked, so it can remove words and never change one. A cut of a derived statement must cut something."
+    },
+    {
+      "chapter": "method/stale.md",
+      "check": null,
+      "id": "A-render-cd3616",
+      "statement": "The derived index shows a cut statement's excerpt with a note that the cut is a correction. A cut quotation looks like any other excerpt."
+    },
+    {
+      "chapter": "render/data.md",
+      "check": null,
+      "id": "A-data-e55767",
+      "statement": "A data file is `<name>.kdl` in the data directory `acta.kdl` names. `columns` names each row's keys in display order, and each `entry` is a row. `title`, `description` and `headers` are optional, and `headers` defaults to `columns`."
+    },
+    {
+      "chapter": "render/data.md",
+      "check": null,
+      "id": "A-data-376cd7",
+      "statement": "A row's value is a property where it is short, or a child node whose arguments are the value where it is long or a list. A child with one argument is a single value unless it is marked `(list)`, so a one-item list stays a list."
+    },
+    {
+      "chapter": "render/data.md",
+      "check": null,
+      "id": "A-data-18342a",
+      "statement": "Values keep their KDL types: strings, integers, floats, booleans and `#null`."
+    },
+    {
+      "chapter": "render/data.md",
+      "check": null,
+      "id": "A-data-808f8f",
+      "statement": "Every data file carries a `provenance` node naming, as its only argument, the corpus key the enumeration rests on: `Q-` or `O-` for a decision quoted, `D-` for one derived. The table renders with that provenance between its description and its rows."
+    },
+    {
+      "chapter": "render/data.md",
+      "check": null,
+      "id": "A-data-259d62",
+      "statement": "A cell renders as written, with `|` escaped and line breaks joined. A list renders with its items separated by middle dots (` · `). A cell is authored markdown rather than quoted text, so angle brackets belong in backticks."
+    },
+    {
+      "chapter": "render/data.md",
+      "check": null,
+      "id": "A-data-10f65b",
+      "statement": "The retired list may sit in the data directory without a `provenance` node; every other data file needs one. This book's retired list carries one and renders in Retired identifiers."
+    },
+    {
+      "chapter": "render/data.md",
+      "check": null,
+      "id": "A-data-fea677",
+      "statement": "Where `data` → `json` is on, `acta export` writes `<name>.json` beside each data file: its title, description, columns and headers, `provenance` as `{\"key\": …}`, and its rows under `entry`, each value in its own JSON type and each list as an array. `acta check` refuses a twin that differs from its source, a missing twin, and a twin with no source."
+    },
+    {
+      "chapter": "render/data.md",
+      "check": null,
+      "id": "A-data-25f2a7",
+      "statement": "A twin carries no SPDX header, because JSON has no comments. It is generated, marked `linguist-generated`, and licensed as the KDL file it comes from, which does carry one."
+    },
+    {
+      "chapter": "render/data.md",
+      "check": null,
+      "id": "A-data-5d0248",
+      "statement": "`acta export` writes each book's requirements to `requirements.json`, in the directory holding its `book.toml`: the book's name, and for every requirement its identifier, its statement as the index shows it, its chapter, and the check that covers it."
+    },
+    {
+      "chapter": "render/data.md",
+      "check": null,
+      "id": "A-data-f54282",
+      "statement": "A requirement's check is `null` until the book's conformance checks exist to name."
+    },
+    {
+      "chapter": "render/data.md",
+      "check": null,
+      "id": "A-data-92c6ef",
+      "statement": "Commitments are not listed: a commitment is something the project sets out, not something an implementation does."
+    },
+    {
+      "chapter": "render/data.md",
+      "check": null,
+      "id": "A-data-478be6",
+      "statement": "`acta check` refuses a requirement list that is missing, or that differs from what the book defines."
+    },
+    {
+      "chapter": "render/data.md",
+      "check": null,
+      "id": "A-data-b70eb3",
+      "statement": "A requirement list carries no SPDX header, because JSON has no comments. It is generated, marked `linguist-generated`, and licensed as the book it lists."
+    },
+    {
+      "chapter": "render/directives.md",
+      "check": null,
+      "id": "A-render-51cf2f",
+      "statement": "The preprocessor is `mdbook-acta`, so a book enables it with `[preprocessor.acta]` in `book.toml`, ahead of `links`. It finds `acta.kdl` in the book's directory or the nearest one above it."
+    },
+    {
+      "chapter": "render/directives.md",
+      "check": null,
+      "id": "A-render-a510ba",
+      "statement": "A chapter cites a quotation with `\\{{#quote Q-…}}` and a selected option with `\\{{#option O-…}}`, and each refuses the other's key. Both render as a blockquote of the excerpt ending in its attribution, Stated or Selected, so the theme tells them apart as before."
+    },
+    {
+      "chapter": "render/directives.md",
+      "check": null,
+      "id": "A-render-9523c4",
+      "statement": "The attribution line is an em dash, the class, the confidence and the key, separated by middle dots. Angle brackets and ampersands outside code spans are escaped, so the excerpt renders exactly as recorded."
+    },
+    {
+      "chapter": "render/directives.md",
+      "check": null,
+      "id": "A-render-fc5d24",
+      "statement": "A derived statement renders as its attribution alone. The requirement beside it already says what was accepted, and the derived index shows the statement as the author read it."
+    },
+    {
+      "chapter": "render/directives.md",
+      "check": null,
+      "id": "A-render-c11fa0",
+      "statement": "A key nothing defines, a data file that does not exist, or an index Acta does not keep stops the build with an error naming the chapter."
+    },
+    {
+      "chapter": "render/directives.md",
+      "check": null,
+      "id": "A-render-5b5e33",
+      "statement": "A directive preceded by a backslash is not expanded. The backslash is removed and the directive is shown as written, which is how this chapter shows them."
+    },
+    {
+      "chapter": "render/directives.md",
+      "check": null,
+      "id": "A-render-a2504d",
+      "statement": "`\\{{#index <which>}}` renders one of:"
+    },
+    {
+      "chapter": "render/directives.md",
+      "check": null,
+      "id": "A-render-0fb3e9",
+      "statement": "Quoted decisions and derived statements are indexed apart, because one is evidence of what a person said and the other is not."
+    },
+    {
+      "chapter": "render/directives.md",
+      "check": null,
+      "id": "A-render-41ddc5",
+      "statement": "A requirement's statement in the index is the text after its identifier up to the next blank line. A chapter's opening sentence is the first sentence of its first paragraph, so every chapter opens with a sentence that stands alone."
+    },
+    {
+      "chapter": "render/directives.md",
+      "check": null,
+      "id": "A-render-5f4535",
+      "statement": "A link in an index statement shows as its text, because a chapter's relative links do not resolve from the index."
+    },
+    {
+      "chapter": "render/directives.md",
+      "check": null,
+      "id": "A-render-93061f",
+      "statement": "A reference outside a code span to an identifier another book defines renders as a link to its definition in that book, which is published beside this one at `../<book>/` from this book's root."
+    },
+    {
+      "chapter": "render/directives.md",
+      "check": null,
+      "id": "A-render-2937c5",
+      "statement": "A book's indexes list its own definitions, and its quote, option and derived indexes the keys it cites, with the chapters in that book citing them."
+    },
+    {
+      "chapter": "render/directives.md",
+      "check": null,
+      "id": "A-render-2c7052",
+      "statement": "`mdbook-acta` renders the book whose `src` is the source directory mdBook gives it."
+    },
+    {
+      "chapter": "render/theme.md",
+      "check": null,
+      "id": "A-theme-3ed587",
+      "statement": "`acta theme` writes `acta.js` and `acta.css` into the theme directory `acta.kdl` names. A book commits them and lists them in `book.toml` as `additional-js` and `additional-css`, so plain `mdbook serve` renders them without Nix."
+    },
+    {
+      "chapter": "render/theme.md",
+      "check": null,
+      "id": "A-theme-e73d1c",
+      "statement": "`acta check` fails when either file differs from what Acta and `acta.kdl` render, so a theme edited by hand or left behind by an older Acta is caught. A book changes its look in a stylesheet of its own, listed after `acta.css`, by setting the `--acta-*` custom properties."
+    },
+    {
+      "chapter": "render/theme.md",
+      "check": null,
+      "id": "A-theme-3d39ec",
+      "statement": "A blockquote whose last paragraph begins with an em dash is a provenance block. Its class is read from the attribution, and Stated, Selected and Derived blocks are styled apart. Quoted words are not underlined; a link inside a quote is."
+    },
+    {
+      "chapter": "render/theme.md",
+      "check": null,
+      "id": "A-theme-6ed367",
+      "statement": "A reader switches between two modes from the menu bar: inline, the default, with quotes beside the requirements they produced; and references, with quotes collected into an appendix at the foot of the page and a numbered mark where each stood. The choice is remembered in the browser."
+    },
+    {
+      "chapter": "render/theme.md",
+      "check": null,
+      "id": "A-theme-58c329",
+      "statement": "A bold identifier matching the book's prefixes is styled as an identifier, and a definition becomes the anchor its identifier links to."
+    },
+    {
+      "chapter": "render/theme.md",
+      "check": null,
+      "id": "A-theme-bbdc88",
+      "statement": "Where `theme` → `footer` is set, every page ends with it."
+    },
+    {
+      "chapter": "render/theme.md",
+      "check": null,
+      "id": "A-theme-b13f18",
+      "statement": "Each book has its own theme. `acta theme` writes `acta.js` and `acta.css` into every book's theme directory, each pair carrying that book's prefixes and footer."
+    },
+    {
+      "chapter": "render/theme.md",
+      "check": null,
+      "id": "A-theme-03593f",
+      "statement": "A theme file opens with its book's `theme` → `header`, as a corpus file opens with `corpus` → `header`, and with no header where none is set."
+    }
+  ]
+}

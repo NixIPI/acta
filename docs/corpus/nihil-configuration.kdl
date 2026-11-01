@@ -17,7 +17,7 @@ entry "2026-09-25T17:16:26.423Z" {
     option "This case only" {
         description "f694bd was a factual error in its reasoning rather than a changed decision, so it is removed; a requirement replaced because a decision changed still goes to the Changelog as rule 11 says. The rule stays as written — and the next design-phase revision raises the same question again, with a line between error and change to draw each time."
     }
-    quote O-c27f52 class=Selected confidence=confirmed {
+    selected O-c27f52 confidence=confirmed {
         excerpt #"""
             Standing rule, retired identifiers still listed
 
@@ -28,7 +28,7 @@ entry "2026-09-25T17:16:26.423Z" {
 
 entry "2026-09-26T02:24:05.606Z" {
     text "D-1bac7b's statement should have either a [...] or some indicator showing that only part is true, otherwise it's just false documentation."
-    quote Q-e92e90 class=Stated confidence=confirmed {
+    quote Q-e92e90 confidence=confirmed {
         excerpt "D-1bac7b's statement should have either a [...] or some indicator showing that only part is true, otherwise it's just false documentation."
     }
 }
@@ -45,7 +45,7 @@ entry "2026-09-26T02:56:24.327Z" {
     option "Leave them, let the prose correct" {
         description "Records display as recorded, and the surrounding prose says what changed, as trust classes already does for subjects. The quote stays whole as evidence of what was chosen — and the index pages show the stale text with no prose beside it."
     }
-    quote O-35494c class=Selected confidence=confirmed {
+    selected O-35494c confidence=confirmed {
         excerpt #"""
             Cut them as D-1bac7b was
 

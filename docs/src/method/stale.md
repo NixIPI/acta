@@ -9,7 +9,7 @@ behind.
 
 {{#quote Q-e92e90}}
 
-{{#quote O-35494c}}
+{{#option O-35494c}}
 
 **A-corpus-c98701** — The words of an entry and the statement of a derived
 record are never changed after they are recorded. Where part of either has been

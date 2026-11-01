@@ -19,7 +19,7 @@ exists to catch it.
 
 ## Commitments
 
-{{#quote O-0dcbe9}}
+{{#option O-0dcbe9}}
 
 **CM-fd7468** — Reports are sent encrypted to the project's published key. A
 reporter who cannot use GPG sends a plaintext message that states a

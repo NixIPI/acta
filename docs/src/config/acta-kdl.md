@@ -9,9 +9,9 @@ sits at the repository's root.
 
 ## Where it lives
 
-{{#quote O-ee9329}}
+{{#option O-ee9329}}
 
-{{#quote O-e5e4e0}}
+{{#option O-e5e4e0}}
 
 **A-config-99cb91** — `acta` and `mdbook-acta` both find `acta.kdl` by walking
 up from where they start: the current directory, `--root` where given, or the
@@ -19,11 +19,11 @@ book's directory for the preprocessor. Every path in it is relative to the file.
 
 ## Books
 
-{{#quote O-d7bb97}}
+{{#option O-d7bb97}}
 
-{{#quote O-6b8618}}
+{{#option O-6b8618}}
 
-{{#quote O-5ef669}}
+{{#option O-5ef669}}
 
 **A-config-7dc6b4** — A repository has one `acta.kdl`, at its root, and one or
 more books. Each book is a `book` node, which sets the book's chapters, data
@@ -158,9 +158,9 @@ theme {
 
 ## Areas
 
-{{#quote O-75276b}}
+{{#option O-75276b}}
 
-{{#quote O-f4d077}}
+{{#option O-f4d077}}
 
 This book's areas are the nine offered with its prefix, plus `config` for this
 file and `project` for stability, the repository, CI and security. `nix` covers

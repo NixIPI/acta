@@ -35,7 +35,7 @@ A book's flake uses Acta like this:
 
 ## Building books
 
-{{#quote O-41074e}}
+{{#option O-41074e}}
 
 **A-nix-47ff9d** — `lib.mkBook { pkgs, pname, src, book ? null }` builds one
 book with mdBook and `mdbook-acta` from the repository at `src`, so `acta.kdl`

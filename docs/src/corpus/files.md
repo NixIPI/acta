@@ -14,7 +14,7 @@ entry "2026-10-20T22:10:39.409Z" {
     option "Impl keeps the name" recommended=#true {
         description "NixIPI/age-plugin-fido2-rk stays the implementation…"
     }
-    quote O-1a2b3c class=Selected confidence=confirmed {
+    selected O-1a2b3c confidence=confirmed {
         excerpt "Impl keeps the name"
     }
 }
@@ -35,23 +35,36 @@ derived D-4d5e6f confidence=confirmed {
 corpus directory `acta.kdl` names. A chapter never carries a quote's words; it
 cites the quote by key.
 
-**A-corpus-747ccf** — An entry is one message or one answer, kept whole. It
-holds the time it was sent, the question it answered, the options offered with
-their recommendation flags, the labels the author chose, the author's typed
-text, the silent fixes that apply to it, and every quotation the book takes from
-it.
-
-**A-corpus-665325** — A quotation holds its key, its class, its confidence and
-its excerpt. One entry can carry several quotations: a typed answer that picked
-an option backs a Stated quote of the typing and a Selected quote of the option.
-
 **A-corpus-b6ce84** — A derived record holds its key, its confidence, the
 statement as the author read it, the time and question of the accepting answer,
 the option that accepted it where one did, and, once cut, its excerpt.
 
+## Quotations and selected options
+
+{{#quote Q-d43bb2}}
+
+{{#option O-86051b}}
+
+{{#derived D-532915}}
+
+**A-corpus-e5c1c4** — An entry is one message or one answer, kept whole. It
+holds the time it was sent, the question it answered, the options offered with
+their recommendation flags, the labels the author chose, the author's typed
+text, the silent fixes that apply to it, and every quotation and selected option
+the book takes from it.
+
+**A-corpus-c58fb0** — In a corpus file, a quotation is a `quote` node with its
+`Q-` key, its confidence and its excerpt, and a selected option is a `selected`
+node with its `O-` key, its confidence and its excerpt. Neither carries a class,
+because the node says which it is.
+
+**A-corpus-9f200b** — One entry can carry several records: a typed answer that
+picked an option backs a quotation of the typing and a selected option of the
+choice.
+
 ## Shared by every book
 
-{{#quote O-59e3c7}}
+{{#option O-59e3c7}}
 
 **A-corpus-a40d28** — Every book in a repository shares its one corpus. An
 entry is cited by whichever books quote it, and every entry is cited by at least
@@ -98,15 +111,17 @@ writes nothing unless the KDL form parses back to the same records as the TOML.
 
 ## Reusing another book's decisions
 
-{{#quote O-672ebb}}
+{{#option O-672ebb}}
 
-{{#quote O-8711b5}}
+{{#option O-8711b5}}
 
-**A-corpus-6aae80** — `acta import` copies quotations and derived records from
-another book's corpus file, keys unchanged, together with the entries they
-quote. Each imported excerpt is checked against its entry on the way in, an
-entry already present must match exactly, and a key whose hex this book has
-already spent is refused.
+{{#quote Q-d43bb2}}
+
+**A-corpus-b10633** — `acta import` copies quotations, selected options and
+derived records from another book's corpus file, keys unchanged, together
+with the entries they come from. Each imported excerpt is checked against its
+entry on the way in, an entry already present must match exactly, and a key
+whose hex this book has already spent is refused.
 
 This book cites Nihil's method decisions this way, so a decision keeps one key
 in every book that cites it. The imported files are named after the

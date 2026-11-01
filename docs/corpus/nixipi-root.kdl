@@ -14,7 +14,7 @@ entry "2026-10-30T22:06:25.703Z" {
     option "One acta.kdl per book" {
         description "Each book directory has its own `acta.kdl`, found by walking up from where a command starts, and a root `acta.kdl` holds what the books share."
     }
-    quote O-d7bb97 class=Selected confidence=confirmed {
+    selected O-d7bb97 confidence=confirmed {
         excerpt "A repository has one `acta.kdl` at its root. Each `book` node names a book and sets its own chapters, data directory, identifier prefixes, areas, retired list and footer; settings outside the `book` nodes apply to every book."
     }
 }
@@ -28,7 +28,7 @@ entry "2026-10-30T22:06:25.703Z" {
     option "One pool, shared prefixes" {
         description "Every identifier and corpus key in the repository draws from one pool, so no hex repeats across books and a reference resolves by its hex alone. Two books may use the same prefix."
     }
-    quote O-111a48 class=Selected confidence=confirmed {
+    selected O-111a48 confidence=confirmed {
         excerpt "Every identifier and corpus key in the repository draws from one pool, so no hex repeats across books and a reference resolves by its hex alone. Two books may use the same prefix."
     }
 }
@@ -42,7 +42,7 @@ entry "2026-10-30T22:06:25.703Z" {
     option "Not yet" {
         description "A book references only its own definitions until a shared core exists, and the check refuses a reference into another book."
     }
-    quote O-5bf3a2 class=Selected confidence=confirmed {
+    selected O-5bf3a2 confidence=confirmed {
         excerpt "A chapter may reference an identifier another book in the repository defines, and cite a corpus key another book cites. The reference renders as a link into the other book, which is published beside it, and `acta check` resolves it across the repository."
     }
 }
@@ -56,7 +56,7 @@ entry "2026-10-30T22:06:25.703Z" {
     option "One per book" {
         description "Each book keeps its own corpus directory, and a decision two books quote is copied into each with `acta import`, keys unchanged."
     }
-    quote O-59e3c7 class=Selected confidence=confirmed {
+    selected O-59e3c7 confidence=confirmed {
         excerpt "A repository has one corpus directory, one file per conversation, shared by every book. An entry is cited by whichever books quote it, and the check requires every entry to be cited by at least one."
     }
 }
@@ -70,7 +70,7 @@ entry "2026-10-30T22:09:30.035Z" {
     option "mkSite only" {
         description "One build renders every book together, side by side at `<site>/<book>/`; there is no build of a single book."
     }
-    quote O-41074e class=Selected confidence=confirmed {
+    selected O-41074e confidence=confirmed {
         excerpt "`lib.mkBook` builds one book named in `acta.kdl` from the repository root, so the shared corpus comes with it, and `lib.mkSite` builds every book side by side at `<site>/<book>/`, which is where links between books point."
     }
 }
@@ -84,7 +84,7 @@ entry "2026-10-30T22:09:30.035Z" {
     option "Keep MIT" {
         description "The theme files keep Acta's MIT header in any repository, because they are Acta's code; in NixIPI-Spec they are the one MIT exception."
     }
-    quote O-a88644 class=Selected confidence=confirmed {
+    selected O-a88644 confidence=confirmed {
         excerpt "The theme files Acta writes into a book are dedicated to the public domain under CC0 1.0, so any book can carry them under its own terms. Acta's own code stays MIT."
     }
 }
@@ -98,7 +98,7 @@ entry "2026-10-30T22:09:30.035Z" {
     option "Repository-wide" {
         description "Every index lists the whole repository, each entry naming its book."
     }
-    quote O-d7bc20 class=Selected confidence=confirmed {
+    selected O-d7bc20 confidence=confirmed {
         excerpt "Each book's indexes list its own definitions, and its quote, option and derived indexes list the keys that book cites, with the chapters in that book citing them."
     }
 }
@@ -112,7 +112,7 @@ entry "2026-10-30T22:13:40.667Z" {
     option "Every book named" {
         description "Every `book` node carries a name, and existing single-book files are updated."
     }
-    quote O-6b8618 class=Selected confidence=confirmed {
+    selected O-6b8618 confidence=confirmed {
         excerpt "A `book` node without a name is a repository's only book, so a single-book `acta.kdl` needs no change. A repository with several books names every one."
     }
 }
@@ -126,14 +126,14 @@ entry "2026-10-30T22:13:40.667Z" {
     option "One per book" {
         description "Each `book` node sets its own theme directory, and `acta theme` writes a pair of theme files for every book, each carrying that book's prefixes and footer."
     }
-    quote O-5ef669 class=Selected confidence=confirmed {
+    selected O-5ef669 confidence=confirmed {
         excerpt "Each `book` node sets its own theme directory, and `acta theme` writes a pair of theme files for every book, each carrying that book's prefixes and footer."
     }
 }
 
 entry "2026-10-30T22:53:02.789Z" {
     text "Acta should not arbitrarily write licenses."
-    quote Q-9e1452 class=Stated confidence=confirmed {
+    quote Q-9e1452 confidence=confirmed {
         excerpt "Acta should not arbitrarily write licenses."
     }
 }
@@ -147,7 +147,7 @@ entry "2026-10-31T16:57:38.967Z" {
     option "Configured only" {
         description "Acta writes only a header the repository's own acta.kdl sets, as `corpus` → `header` and `theme` → `header`, and none of its own; with none set, it writes none."
     }
-    quote O-e16ae4 class=Selected confidence=confirmed {
+    selected O-e16ae4 confidence=confirmed {
         excerpt "Acta writes only a header the repository's own acta.kdl sets, as `corpus` → `header` and `theme` → `header`, and none of its own; with none set, it writes none."
     }
 }
@@ -161,7 +161,7 @@ entry "2026-10-31T17:21:00.461Z" {
     option "Local only, for good" {
         description "GitLab runs no pipeline for Acta. `.gitlab-ci.yml` keeps every job only so that `./ci.sh` can run them locally."
     }
-    quote O-84bfdd class=Selected confidence=confirmed {
+    selected O-84bfdd confidence=confirmed {
         excerpt "GitLab runs no pipeline for Acta until the NixIPI group runner exists. `.gitlab-ci.yml` keeps every job, and `./ci.sh` runs them locally; once the runner exists, pipelines run on it again."
     }
 }
@@ -175,8 +175,74 @@ entry "2026-10-31T17:21:00.461Z" {
     option "GitLab setting" {
         description "You turn CI/CD off in the project's settings, and the pipeline file stays as it is."
     }
-    quote O-3bfb44 class=Selected confidence=confirmed {
+    selected O-3bfb44 confidence=confirmed {
         excerpt "The pipeline file's `workflow` rules create no pipeline, so the jobs stay in the repository and nothing in GitLab's settings changes."
+    }
+}
+
+entry "2026-10-31T22:04:43.456Z" {
+    text "Implementations could differ from what the spec describes, so the spec must provide machine-readable conditions that an implementation's CI can gate on."
+    quote Q-c5d370 confidence=confirmed {
+        excerpt "Implementations could differ from what the spec describes, so the spec must provide machine-readable conditions that an implementation's CI can gate on."
+    }
+}
+
+entry "2026-10-31T22:06:34.311Z" {
+    text #""Selected quotes" is an oxymoron. The term should be "selected options"."#
+    quote Q-d43bb2 confidence=confirmed {
+        excerpt #""Selected quotes" is an oxymoron. The term should be "selected options"."#
+    }
+}
+
+entry "2026-10-31T22:12:29.449Z" {
+    question #""Selected quote" becomes "selected option". How far should that go in Acta?"#
+    chosen "Terms and format"
+    option "Terms and format" recommended=#true {
+        description "A quotation is only ever the author's own words. A corpus file records a selected option as its own node rather than as a `quote` with `class=Selected`, a chapter cites it with `{{#option O-…}}`, and `acta add` records one when given `--chose` without `--class`. Every corpus file is converted once, before the move, so the merged corpus starts in the new form."
+    }
+    option "Terms only" {
+        description "The book, AGENTS.md and the CLI's help call an O- record a selected option and never a quote, and the requirements that say otherwise are replaced. The corpus format, `{{#quote O-…}}` and `--class Selected` stay as they are."
+    }
+    selected O-86051b confidence=confirmed {
+        excerpt "A quotation is only ever the author's own words. A corpus file records a selected option as its own node rather than as a `quote` with `class=Selected`, a chapter cites it with `{{#option O-…}}`, and `acta add` records one when given `--chose` without `--class`. Every corpus file is converted once, before the move, so the merged corpus starts in the new form."
+    }
+}
+
+entry "2026-10-31T22:20:03.903Z" {
+    question "Machine-readable conditions: besides the conformance checks each book exports, should Acta export a book's requirements as JSON (identifier, statement, chapter, and the check that covers it), so an implementation's CI can fail on a requirement nothing checks?"
+    chosen "Yes, before the move"
+    option "Yes, after the move" recommended=#true {
+        description "Acta exports each book's requirements as JSON once the books are in NixIPI-Spec and their conformance checks exist to point at; the move does not wait on it."
+    }
+    option "Yes, before the move" {
+        description "Acta exports each book's requirements as JSON before the books move, with the covering check left empty until conformance checks exist."
+    }
+    option "Checks only" {
+        description "The conformance checks are the machine-readable conditions; no requirement list is exported."
+    }
+    selected O-33caa1 confidence=confirmed {
+        excerpt "Acta exports each book's requirements as JSON before the books move, with the covering check left empty until conformance checks exist."
+    }
+}
+
+entry "2026-10-31T22:53:45.952Z" {
+    question "The requirement list: which statements do you confirm? Anything left unselected stays pending."
+    chosen "File and fields" "Check is null" "No commitments" "Checked"
+    text #"tweak in #3: not "the project promises"—"the project sets out""#
+    option "File and fields" {
+        description "`acta export` writes each book's requirements to `requirements.json`, in the directory holding its `book.toml`: the book's name, and for every requirement its identifier, its statement as the index shows it, its chapter, and the check that covers it."
+    }
+    option "Check is null" {
+        description "A requirement's check is `null` until the book's conformance checks exist to name."
+    }
+    option "No commitments" {
+        description "Commitments are not listed: a commitment is something the project promises, not something an implementation does."
+    }
+    option "Checked" {
+        description "`acta check` refuses a requirement list that is missing, or that differs from what the book defines."
+    }
+    quote Q-cbe5c8 confidence=confirmed {
+        excerpt #"tweak in #3: not "the project promises"—"the project sets out""#
     }
 }
 
@@ -247,5 +313,69 @@ derived D-55e490 confidence=confirmed {
     statement "`acta books` prints every book in the repository, one per line: its name, or `-` for an unnamed book, a tab, and the directory holding its `book.toml`, relative to the repository's root. `lib.mkBook` and `lib.mkSite` find a book's directory this way, because Nix cannot read KDL."
     time "2026-10-31T02:15:17.991Z"
     question "Building a book by name needs Nix to find its directory, and Nix can't read KDL, so I added a small command. Confirm as written?"
+    chose "Confirm"
+}
+
+derived D-16a563 confidence=confirmed {
+    statement "A chapter cites a quotation with `{{#quote Q-…}}` and a selected option with `{{#option O-…}}`, and each refuses the other's key. Both render as a blockquote of the excerpt ending in its attribution, Stated or Selected, so the theme tells them apart as before."
+    time "2026-10-31T22:20:03.903Z"
+    question "Records, terms and format for selected options: which statements do you confirm? Anything left unselected stays pending."
+    chose "Directives"
+}
+
+derived D-42c5f4 confidence=confirmed {
+    statement "A quotation is the author's own words, class Stated. A selected option is an option the author picked, class Selected, recorded from the option's text, which the assistant wrote; it is never called a quote. A derived statement is class Derived. Each carries a confidence of confirmed or unopposed."
+    time "2026-10-31T22:20:03.903Z"
+    question "Records, terms and format for selected options: which statements do you confirm? Anything left unselected stays pending."
+    chose "Three classes"
+}
+
+derived D-532915 confidence=confirmed {
+    statement "In a corpus file, a quotation is a `quote` node with its `Q-` key, its confidence and its excerpt, and a selected option is a `selected` node with its `O-` key, its confidence and its excerpt. Neither carries a class, because the node says which it is."
+    time "2026-10-31T22:20:03.903Z"
+    question "Records, terms and format for selected options: which statements do you confirm? Anything left unselected stays pending."
+    chose "Corpus nodes"
+}
+
+derived D-952709 confidence=confirmed {
+    statement "`acta add` records a selected option when given `--chose` and a quotation otherwise; `--class` is gone."
+    time "2026-10-31T22:20:03.903Z"
+    question "Records, terms and format for selected options: which statements do you confirm? Anything left unselected stays pending."
+    chose "acta add"
+}
+
+derived D-4831dd confidence=confirmed {
+    statement "`acta check` refuses a requirement list that is missing, or that differs from what the book defines."
+    time "2026-10-31T22:53:45.952Z"
+    question "The requirement list: which statements do you confirm? Anything left unselected stays pending."
+    chose "Checked"
+}
+
+derived D-8e2563 confidence=confirmed {
+    statement "Commitments are not listed: a commitment is something the project promises, not something an implementation does."
+    time "2026-10-31T22:53:45.952Z"
+    question "The requirement list: which statements do you confirm? Anything left unselected stays pending."
+    chose "No commitments"
+    excerpt "Commitments are not listed: a commitment is something the project [...], not something an implementation does."
+}
+
+derived D-d12dbf confidence=confirmed {
+    statement "`acta export` writes each book's requirements to `requirements.json`, in the directory holding its `book.toml`: the book's name, and for every requirement its identifier, its statement as the index shows it, its chapter, and the check that covers it."
+    time "2026-10-31T22:53:45.952Z"
+    question "The requirement list: which statements do you confirm? Anything left unselected stays pending."
+    chose "File and fields"
+}
+
+derived D-efdcd8 confidence=confirmed {
+    statement "A requirement's check is `null` until the book's conformance checks exist to name."
+    time "2026-10-31T22:53:45.952Z"
+    question "The requirement list: which statements do you confirm? Anything left unselected stays pending."
+    chose "Check is null"
+}
+
+derived D-f0578c confidence=confirmed {
+    statement "A requirement list carries no SPDX header, because JSON has no comments. It is generated, marked `linguist-generated`, and licensed as the book it lists."
+    time "2026-10-31T22:53:45.952Z"
+    question "The requirement list's licensing. Confirm as written?"
     chose "Confirm"
 }

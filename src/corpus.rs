@@ -62,7 +62,9 @@ pub struct Corpus {
     pub derived: Vec<Derived>,
 }
 
-pub const CLASSES: [&str; 2] = ["Stated", "Selected"];
+pub const STATED: &str = "Stated";
+pub const SELECTED: &str = "Selected";
+pub const CLASSES: [&str; 2] = [STATED, SELECTED];
 pub const CONFIDENCES: [&str; 2] = ["confirmed", "unopposed"];
 pub const EXTENSION: &str = "kdl";
 
@@ -132,7 +134,9 @@ fn entry(node: &KdlNode) -> Result<Entry, String> {
     kdl_io::only(
         node,
         &[],
-        &["question", "chosen", "text", "option", "fix", "quote"],
+        &[
+            "question", "chosen", "text", "option", "fix", "quote", "selected",
+        ],
     )?;
     let mut entry = Entry {
         time: kdl_io::one_string(node)?,
@@ -168,8 +172,8 @@ fn entry(node: &KdlNode) -> Result<Entry, String> {
                 entry.options.push(option);
             }
             "fix" => entry.fixes.push(fix(child)?),
-            _ => {
-                kdl_io::only(child, &["class", "confidence"], &["excerpt"])?;
+            node => {
+                kdl_io::only(child, &["confidence"], &["excerpt"])?;
                 let excerpt = kdl_io::children(child)
                     .first()
                     .map(kdl_io::one_string)
@@ -177,7 +181,7 @@ fn entry(node: &KdlNode) -> Result<Entry, String> {
                     .unwrap_or_default();
                 entry.quotes.push(Quotation {
                     key: kdl_io::one_string(child)?,
-                    class: kdl_io::prop_string(child, "class")?.unwrap_or_default(),
+                    class: if node == "selected" { SELECTED } else { STATED }.into(),
                     confidence: kdl_io::prop_string(child, "confidence")?.unwrap_or_default(),
                     excerpt,
                 });
@@ -327,10 +331,14 @@ pub fn render(corpus: &Corpus) -> String {
         }
         for quote in &entry.quotes {
             let ii = "        ";
+            let node = if quote.class == SELECTED {
+                "selected"
+            } else {
+                "quote"
+            };
             out.push_str(&format!(
-                "{i}quote {} class={} confidence={} {{\n{ii}excerpt {}\n{i}}}\n",
+                "{i}{node} {} confidence={} {{\n{ii}excerpt {}\n{i}}}\n",
                 word(&quote.key),
-                word(&quote.class),
                 word(&quote.confidence),
                 literal(&quote.excerpt, ii)
             ));
@@ -474,5 +482,16 @@ mod tests {
             "{written}"
         );
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn a_selected_option_is_its_own_node() {
+        let text = "entry \"2026-01-01T00:00:00Z\" {\n    question \"Which?\"\n    chosen \"A\"\n    option \"A\" {\n        description \"Pick A.\"\n    }\n    selected O-0a1b2c confidence=confirmed {\n        excerpt \"Pick A.\"\n    }\n}\n";
+        let corpus = parse(text, "x.kdl").unwrap();
+        assert_eq!(corpus.entries[0].quotes[0].class, SELECTED);
+        assert_eq!(parse(&render(&corpus), "x.kdl").unwrap(), corpus);
+        assert!(render(&corpus).contains("selected O-0a1b2c confidence=confirmed"));
+        let old = text.replace("selected O-0a1b2c", "quote O-0a1b2c class=Selected");
+        assert!(parse(&old, "x.kdl").is_err());
     }
 }

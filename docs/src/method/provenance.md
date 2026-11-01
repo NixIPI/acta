@@ -9,15 +9,23 @@ reader can check it.
 
 ## Three classes and a confidence
 
-{{#quote O-ab78a9}}
+{{#option O-ab78a9}}
 
-**A-corpus-19db4b** — A quotation is **Stated** or **Selected**, and it carries
-a confidence of **confirmed** or **unopposed**. A derived statement carries a
-confidence and no class of its own beyond **Derived**.
+{{#quote Q-d43bb2}}
 
-- **Stated**: the author's own words, quoted from what they typed.
-- **Selected**: an option the author picked, quoted from the option's text,
-  which the assistant wrote.
+{{#option O-86051b}}
+
+{{#derived D-42c5f4}}
+
+**A-corpus-edfa1e** — A quotation is the author's own words, class **Stated**.
+A selected option is an option the author picked, class **Selected**, recorded
+from the option's text, which the assistant wrote; it is never called a quote.
+A derived statement is class **Derived**. Each carries a confidence of
+**confirmed** or **unopposed**.
+
+- **Stated**: a quotation of the author's own words, from what they typed.
+- **Selected**: a selected option, recorded from the option's text, which the
+  assistant wrote.
 - **Derived**: a statement the assistant wrote and the author accepted. Nothing
   is quoted, because nobody said it.
 
@@ -25,10 +33,14 @@ confidence and no class of its own beyond **Derived**.
 
 {{#quote Q-c5bd48}}
 
-**A-corpus-fa76ca** — A `Q-` key names the author's own words and nothing else.
-The text of an option they chose carries an `O-` key. Where a typed answer picks
-an option and explains the choice, the two are separate quotations: the option
-under `O-`, the reasoning under `Q-`.
+{{#quote Q-d43bb2}}
+
+{{#derived D-42c5f4}}
+
+**A-corpus-46f639** — A `Q-` key names the author's own words and nothing else.
+An option they chose is a selected option under an `O-` key. Where a typed
+answer picks an option and explains the choice, the two are recorded apart: the
+choice as a selected option under `O-`, the reasoning as a quotation under `Q-`.
 
 {{#quote Q-929676}}
 
@@ -47,7 +59,7 @@ conversation that accepted it, under a `D-` key, together with the statement as
 the author read it, its confidence, and the answer that accepted it. A chapter
 cites it with `\{{#derived <key>}}`.
 
-{{#quote O-dcdddd}}
+{{#option O-dcdddd}}
 
 **A-corpus-dc2266** — A confidence of **confirmed** names the answer that
 confirmed it. A statement nobody answered is **unopposed** at best, and a

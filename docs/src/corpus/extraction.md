@@ -30,17 +30,24 @@ excerpt can be written against the exact text.
 {{#derived D-1fa2b1}}
 
 ```
-acta add --corpus <name> --archive <file> --time <timestamp> --class Stated --excerpt <file>
+acta add --corpus <name> --archive <file> --time <timestamp> --excerpt <file>
 ```
 
 **A-cli-1d0015** — `acta add` builds the entry for the record at `--time`, with
 `--question` to choose among the answers of one round. It refuses a time that
 names no record or several.
 
+{{#option O-86051b}}
+
+{{#derived D-952709}}
+
+**A-cli-a5d95c** — `acta add` records a selected option when given `--chose`,
+and a quotation otherwise; it takes no `--class`.
+
 **A-cli-2c0004** — An entry already in the corpus must still be what the
 archive says, or `acta add` refuses: one of the two was edited by hand.
 
-{{#quote O-45fe00}}
+{{#option O-45fe00}}
 
 **A-cli-18daa0** — `--chose` records which option a typed answer picked by
 number, and must name an offered label. `--fixes` takes a KDL file of
@@ -76,15 +83,19 @@ statement accepted by a typed answer can only be held to that rule by care.
 
 {{#derived D-46b762}}
 
-**A-cli-d77d92** — `acta cut --key <key> --excerpt <file>` records an excerpt of
-a quotation or a derived statement, checked as [Records that go
-stale](../method/stale.md) requires.
+{{#quote Q-d43bb2}}
+
+**A-cli-f02792** — `acta cut --key <key> --excerpt <file>` records an excerpt of
+a quotation, a selected option or a derived statement, checked as [Records that
+go stale](../method/stale.md) requires.
 
 {{#quote Q-a3bcf0}}
 
-**A-cli-960a25** — `--fixes` on `acta cut` records fixes on the quotation's
-entry before the new excerpt is checked, so an excerpt can show a phrase
-replaced in brackets.
+{{#quote Q-d43bb2}}
+
+**A-cli-d719b2** — `--fixes` on `acta cut` records fixes on the entry of the
+quotation or selected option before the new excerpt is checked, so an excerpt
+can show a phrase replaced in brackets.
 
 {{#derived D-46b762}}
 

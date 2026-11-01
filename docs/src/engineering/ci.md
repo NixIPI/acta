@@ -7,9 +7,9 @@
 Every check Acta makes of itself runs the same way in the pipeline and on a
 developer's machine.
 
-{{#quote O-6b06ea}}
+{{#option O-6b06ea}}
 
-{{#quote O-c81a13}}
+{{#option O-c81a13}}
 
 **A-project-5a60e5** — `.gitlab-ci.yml` defines the pipeline, and every job is a
 command pinned by the flake lock: formatting, clippy, shellcheck, `acta check`,
@@ -22,13 +22,13 @@ before it runs.
 
 ## Until the runner exists
 
-{{#quote O-6b06ea}}
+{{#option O-6b06ea}}
 
-{{#quote O-c81a13}}
+{{#option O-c81a13}}
 
-{{#quote O-84bfdd}}
+{{#option O-84bfdd}}
 
-{{#quote O-3bfb44}}
+{{#option O-3bfb44}}
 
 **A-project-8a8b9c** — Jobs are for the NixIPI group runner, a shell executor
 tagged `nix`. Until it exists, GitLab runs no pipeline for Acta: the pipeline's

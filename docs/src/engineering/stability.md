@@ -26,7 +26,7 @@ and until they settle, this chapter is the honest statement of what Acta is.
 
 ## Retirement while unstable
 
-{{#quote O-455e33}}
+{{#option O-455e33}}
 
 **A-project-80754b** — While Acta is below 1.0, a replaced requirement or
 commitment in this book is removed from its chapter and listed in

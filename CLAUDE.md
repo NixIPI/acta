@@ -137,8 +137,8 @@ SPDX block.
 
 MIT, `Copyright (C) 2026 Jaxxen`. Every file starts with an SPDX block in its
 language's comment syntax, followed by one blank line; `LICENSE`, `Cargo.lock`,
-`flake.lock` and generated JSON twins of data files are exempt. Confirm with the
-author before adding or changing any SPDX block.
+`flake.lock`, generated JSON twins of data files and `docs/requirements.json`
+are exempt. Confirm with the author before adding or changing any SPDX block.
 
 The theme sources, `src/theme/acta.js` and `src/theme/acta.css`, are the one
 exception: CC0, with `SPDX-License-Identifier: CC0-1.0` and

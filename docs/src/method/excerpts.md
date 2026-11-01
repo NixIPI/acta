@@ -9,7 +9,7 @@ recorded only in ways the excerpt itself marks.
 
 ## Mechanics, and nothing else
 
-{{#quote O-b93f73}}
+{{#option O-b93f73}}
 
 Source material is written quickly, and a permanent record should not make its
 author look careless for it. So a quote is corrected for mechanics and for
@@ -31,7 +31,7 @@ the quote stays as it is and the requirement beside it carries the meaning.
 
 ## What Acta checks
 
-{{#quote O-b93f73}}
+{{#option O-b93f73}}
 
 **A-excerpt-54b87a** — Every cut is marked `[...]`, including one at the start
 or the end. An excerpt that drops text without the mark does not match its
@@ -47,14 +47,16 @@ on the entry as `from` and `to`.
 applies to, so a fix names one place. A fix that matches nothing in its entry is
 refused.
 
-**A-excerpt-cd4df6** — A Stated excerpt is matched against the author's typed
-words. A Selected excerpt is matched against the chosen option's label and
-description together, or either alone.
-
 **A-excerpt-b9d1d7** — A question tool's bare `(Recommended)` tag is not text.
 It is lifted into the option's `recommended` flag, so it is never quoted. A tag
 with words of its own, such as `(Recommended for v1)`, is reasoning, and stays
 in the text.
+
+{{#quote Q-d43bb2}}
+
+**A-excerpt-256804** — A quotation's excerpt is matched against the author's
+typed words. A selected option's excerpt is matched against the chosen option's
+label and description together, or either alone.
 
 {{#derived D-2c4811}}
 
@@ -77,16 +79,18 @@ name instead, or a recorded fix replaces the phrase around it.
 
 ## Typography is voice
 
-{{#quote O-f4b810}}
+{{#option O-f4b810}}
 
 Dash style and spacing, straight or curly quotes, arrows and the capitalization
 of terms are the author's, and none of them is corrected. A quote is never
 reflowed to match the prose around it.
 
-**A-excerpt-9921bf** — Where `[quotes] tight-em-dash` is on, which is the
+{{#quote Q-d43bb2}}
+
+**A-excerpt-43726e** — Where `[quotes] tight-em-dash` is on, which is the
 default, a Stated quote holding an em dash with a space or tab beside it is
 refused, both in the corpus and in a quote typed into a chapter. A dash at a
-line break is wrapping, not spacing. Selected quotes are the assistant's own
+line break is wrapping, not spacing. Selected options are the assistant's own
 text and are not checked.
 
 The check exists because a spaced em dash is a reliable sign of the assistant's

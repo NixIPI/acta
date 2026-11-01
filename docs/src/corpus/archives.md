@@ -36,7 +36,7 @@ is ignored rather than refused.
 
 ## Multi-select answers
 
-{{#quote O-4d3d43}}
+{{#option O-4d3d43}}
 
 **A-archive-10645e** — A multi-select answer that arrives as one comma-joined
 string is split where its trailing parts are offered labels, longest label

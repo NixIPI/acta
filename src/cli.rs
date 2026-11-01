@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 use crate::archive;
 use crate::check;
 use crate::config::{Config, Repository};
-use crate::corpus::{self, CLASSES, CONFIDENCES, Entry, Fix, Quotation};
+use crate::corpus::{self, CONFIDENCES, Entry, Fix, Quotation};
 use crate::ids;
 use crate::theme;
 
@@ -30,10 +30,11 @@ on it outside its author's projects yet.
             --full prints each record whole, as a corpus entry.
 
   add       --corpus <name|file> --archive <file> --time <timestamp>
-            [--question <text>] --class Stated|Selected [--confidence <note>]
+            [--question <text>] [--confidence <note>]
             --excerpt <file> [--fixes <file.kdl>] [--chose <label>]
             Copy one message or answer into the corpus and record a quotation
-            of it. Prints the key to cite.
+            of it, or, with --chose, the option it selected. Prints the key
+            to cite.
 
   derive    --corpus <name|file> --archive <file> --time <timestamp>
             [--question <text>] [--chose <label>] [--confidence <note>]
@@ -51,8 +52,8 @@ on it outside its author's projects yet.
             Rebuild every entry from its archive and compare.
 
   import    --corpus <name|file> --from <file> --key <key> [--key <key>]...
-            Copy quotations and derived statements, keys unchanged, from
-            another book's corpus file, with the entries they quote.
+            Copy quotations, selected options and derived statements, keys
+            unchanged, from another book's corpus file, with their entries.
 
   migrate   <file.toml>...
             Convert TOML corpus and data files written by Nihil's tools to KDL,
@@ -69,8 +70,8 @@ on it outside its author's projects yet.
             Write acta.js and acta.css into every book's theme dir.
 
   export    [--root <dir>]
-            Write each data file's JSON twin beside it, for Nix to read, where
-            acta.kdl turns twins on.
+            Write each book's requirements.json beside its book.toml, and each
+            data file's JSON twin beside it where acta.kdl turns twins on.
 
 Confidence notes are confirmed (default) or unopposed.";
 
@@ -216,10 +217,15 @@ fn add(flags: &Flags) -> Result<(), String> {
     let corpus_path = corpus_path(config, flags)?;
     let archive_path = flags.need("archive")?;
     let time = flags.need("time")?;
-    let class = flags.need("class")?;
-    if !CLASSES.contains(&class.as_str()) {
-        return Err(format!("--class is one of {}", CLASSES.join(", ")));
+    if flags.has("class") {
+        return Err("acta add takes no --class: --chose records a selected option".into());
     }
+    let class = if flags.all("chose").is_empty() {
+        corpus::STATED
+    } else {
+        corpus::SELECTED
+    }
+    .to_string();
     let confidence = confidence(flags)?;
     let excerpt = read_text(&flags.need("excerpt")?)?;
     let fixes = match flags.one("fixes") {
@@ -245,6 +251,9 @@ fn add(flags: &Flags) -> Result<(), String> {
             let mut rebuilt = fresh.clone();
             rebuilt.fixes = existing.fixes.clone();
             rebuilt.quotes = existing.quotes.clone();
+            if rebuilt.chosen.is_empty() {
+                rebuilt.chosen = existing.chosen.clone();
+            }
             if *existing != rebuilt {
                 return Err(format!(
                     "{}: the entry at {time} no longer matches the archive",
@@ -274,7 +283,7 @@ fn add(flags: &Flags) -> Result<(), String> {
         }
     }
 
-    let prefix = if class == "Selected" { "O" } else { "Q" };
+    let prefix = if class == corpus::SELECTED { "O" } else { "Q" };
     let mut taken = ids::spent(&repository)?;
     let key = format!("{prefix}-{}", ids::fresh(&mut taken)?);
     let quotation = Quotation {
@@ -424,7 +433,12 @@ fn cut(flags: &Flags) -> Result<(), String> {
                 let at = entry.quotes.iter().position(|q| q.key == key)?;
                 Some((entry, at))
             })
-            .ok_or_else(|| format!("{}: no quotation {key}", corpus_path.display()))?;
+            .ok_or_else(|| {
+                format!(
+                    "{}: no quotation or selected option {key}",
+                    corpus_path.display()
+                )
+            })?;
         if let Some(path) = flags.one("fixes") {
             for fix in read_fixes(Path::new(path))? {
                 if !entry.fixes.contains(&fix) {
@@ -543,7 +557,7 @@ fn import(flags: &Flags) -> Result<(), String> {
             .find(|e| e.quotes.iter().any(|q| q.key == *key))
         else {
             return Err(format!(
-                "{}: no quotation or derived statement {key}",
+                "{}: no quotation, selected option or derived statement {key}",
                 source_path.display()
             ));
         };
@@ -653,11 +667,16 @@ fn write_theme(flags: &Flags) -> Result<(), String> {
 
 fn export(flags: &Flags) -> Result<(), String> {
     let repository = repository(flags)?;
-    if !repository.shared().data.json {
-        return Err("acta.kdl does not turn on JSON twins (data { json #true; })".into());
-    }
+    let twins = repository.shared().data.json;
     let mut written = 0;
     for book in &repository.books {
+        if let Some(path) = crate::requirements::write(book)? {
+            println!("export: wrote {}", path.display());
+            written += 1;
+        }
+        if !twins {
+            continue;
+        }
         for file in crate::data::files(&book.data_dir()) {
             let twin = file.with_extension("json");
             let text = crate::data::json(&crate::data::load(&file)?);

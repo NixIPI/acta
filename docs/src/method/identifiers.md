@@ -39,7 +39,7 @@ six hex digits, with no area label.
 
 ## Prefixes belong to the book
 
-{{#quote O-1a8aa3}}
+{{#option O-1a8aa3}}
 
 {{#quote Q-21aa1d}}
 
@@ -51,18 +51,18 @@ and no two kinds of identifier share one. `Q-`, `O-` and `D-` are fixed by Acta.
 
 {{#quote Q-f940e3}}
 
-{{#quote O-5843bd}}
+{{#option O-5843bd}}
 
-{{#quote O-a7dbaf}}
+{{#option O-a7dbaf}}
 
 This book's requirements are `A-<area>-<hex>` and its commitments `CM-<hex>`.
 Nihil keeps `N-` and `C-`.
 
 ## Across books
 
-{{#quote O-111a48}}
+{{#option O-111a48}}
 
-{{#quote O-5bf3a2}}
+{{#option O-5bf3a2}}
 
 **A-ids-e92aa2** — A definition is the identifier in bold at the start of a
 line. Every other occurrence is a reference, and a reference names something a
@@ -80,7 +80,7 @@ and keep doing so in one repository.
 
 ## Every definition carries provenance
 
-{{#quote O-30b128}}
+{{#option O-30b128}}
 
 **A-ids-3af838** — Where `ids` → `require-provenance` is on, `acta check`
 refuses a requirement or commitment with no quote, derived statement or data
@@ -95,7 +95,7 @@ escaped directive cites nothing.
 
 ## One pool
 
-{{#quote O-8c7560}}
+{{#option O-8c7560}}
 
 **A-ids-92b4b1** — No two identifiers or corpus keys share a hex, whatever kind
 they are, and a retired hex is never allocated again. `acta check` refuses a
@@ -106,7 +106,7 @@ corpus, in a commit message, in a grep.
 
 ## Allocation
 
-{{#quote O-74a7b7}}
+{{#option O-74a7b7}}
 
 **A-ids-648202** — A new identifier is written with `??????` in place of its
 hex, and `acta allocate` replaces every placeholder with a fresh hex from the
@@ -114,7 +114,7 @@ pool. `acta check` refuses a book with a placeholder left in it.
 
 ## Retirement
 
-{{#quote O-c27f52}}
+{{#option O-c27f52}}
 
 **A-ids-7f4b80** — An identifier removed from the book is listed in the retired
 list `acta.kdl` names, and its hex stays spent. `acta check` refuses a

@@ -7,36 +7,36 @@
 Acta is one repository holding its code and this book, hosted like the other
 NixIPI projects.
 
-{{#quote O-7ae46f}}
+{{#option O-7ae46f}}
 
-{{#quote O-ca4d8d}}
+{{#option O-ca4d8d}}
 
-{{#quote O-66710b}}
+{{#option O-66710b}}
 
-{{#quote O-a88644}}
+{{#option O-a88644}}
 
 {{#quote Q-9e1452}}
 
 {{#derived D-3cee1f}}
 
-{{#quote O-e16ae4}}
+{{#option O-e16ae4}}
 
 **A-project-7f6b52** — Acta writes no license of its own choosing. Its code is
 licensed MIT, except its theme sources, which are dedicated to the public domain
 under CC0 1.0 so that a book may carry them under any terms.
 
-{{#quote O-e5e4e0}}
+{{#option O-e5e4e0}}
 
 **A-project-27a1a4** — The canonical repository is `gitlab.com/NixIPI/acta`,
 mirrored read-only to `github.com/NixIPI/acta`. Contributions and reports go to
 GitLab.
 
-{{#quote O-ca4d8d}}
+{{#option O-ca4d8d}}
 
 **A-project-abd6c6** — Every commit is made and signed by its author. An
 assistant proposes commits and never creates them.
 
-{{#quote O-66710b}}
+{{#option O-66710b}}
 
 **A-project-a02153** — Acta is adopted first by the age-plugin-fido2-rk
 specification. Nihil moves from its own corpus tools to Acta in a Nihil session,
@@ -44,7 +44,7 @@ which first brings any change made to Nihil's tools since Acta was extracted.
 
 ## What Acta checks, and what it leaves
 
-{{#quote O-cc73d0}}
+{{#option O-cc73d0}}
 
 **A-project-dc3775** — Acta checks provenance, identifiers and its theme, and
 nothing else about a repository. SPDX headers and commit scopes stay with each
