@@ -42,11 +42,10 @@ NixIPI spec, in this order:
 2. [x] Acta's book, then Nihil's, into the NixIPI spec. Nihil's corpus and data
    layer are migrated to KDL on the way, and Acta then drops its `toml`
    dependency and `acta migrate`, before the NixIPI spec's first commit.
-3. [x] The NixIPI spec on GitLab. Like Acta, and Nihil once hosted, it runs no
-   GitLab pipeline until the NixIPI group runner exists; `./ci.sh` runs its
-   jobs.
-4. [x] Acta's repository drops its book and takes the NixIPI spec as an input.
-   Nihil's follows, in Nihil's repository.
+3. [x] The NixIPI spec on GitLab. Like Acta and Nihil, it runs no GitLab
+   pipeline until the NixIPI group runner exists; `./ci.sh` runs its jobs.
+4. [x] Acta's repository, then Nihil's, drop their books and take the NixIPI
+   spec as an input.
 
 ## Provenance
 
