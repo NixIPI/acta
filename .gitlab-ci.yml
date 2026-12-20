@@ -36,6 +36,11 @@ lint:shell:
   script:
     - nix develop --command shellcheck ci.sh
 
+lint:reuse:
+  stage: lint
+  script:
+    - nix develop --command reuse lint
+
 lint:spec:
   stage: lint
   script:

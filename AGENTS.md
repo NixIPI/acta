@@ -27,7 +27,7 @@ an explicit OK.
 ## The specification
 
 **Acta's book is its specification, and this repository implements it.** The
-book is in the NixIPI spec, `gitlab.com/nixipi/nixipi-spec`, at `books/acta/`,
+book is in the NixIPI spec, `github.com/nixipi/nixipi-spec`, at `books/acta/`,
 beside the decision corpus every NixIPI book quotes. Writing the book, quoting a
 decision and allocating an identifier follow that repository's `AGENTS.md`, and
 happen there, never here.
@@ -61,7 +61,7 @@ run `nix flake check --override-input nixipi-spec <path>`.
 
 ## Commits
 
-**Never commit, push, tag, or open a merge request without an explicit OK from
+**Never commit, push, tag, or open a pull request without an explicit OK from
 the author. Never infer permission from context, from a plan, or from a prior
 OK.**
 
@@ -89,8 +89,9 @@ file starts with its SPDX block.
 
 MIT, `Copyright (C) 2026 Jaxxen`. Every file starts with an SPDX block in its
 language's comment syntax, followed by one blank line; `LICENSE`, `Cargo.lock`
-and `flake.lock` are exempt. Confirm with the author before adding or changing
-any SPDX block.
+and `flake.lock` are exempt, and `REUSE.toml` annotates the lock files.
+`LICENSES/MIT.txt` links to `LICENSE`, and `reuse lint` checks the whole tree.
+Confirm with the author before adding or changing any SPDX block or annotation.
 
 The theme sources, `src/theme/acta.js` and `src/theme/acta.css`, are the one
 exception: CC0, with `SPDX-License-Identifier: CC0-1.0` and
@@ -99,6 +100,5 @@ under any terms. Acta never writes a license of its own choosing into a book.
 
 ## Hosting
 
-`gitlab.com/nixipi/acta` is canonical. Its read-only GitHub mirror,
-`github.com/nixipi/acta`, does not exist yet. Every hosting step is
-outward-facing and is confirmed with the author first.
+`github.com/nixipi/acta` is canonical. Every hosting step is outward-facing and
+is confirmed with the author first.

@@ -55,7 +55,7 @@ before = ["links"]
 ```
 
 Acta's specification and manual is its book in the NixIPI spec,
-[`books/acta/`](https://gitlab.com/nixipi/nixipi-spec/-/tree/main/books/acta).
+[`books/acta/`](https://github.com/nixipi/nixipi-spec/tree/main/books/acta).
 Serve it from a checkout of the NixIPI spec with:
 
 ```
@@ -65,19 +65,21 @@ nix run .#serve -- acta
 ## Status
 
 Pre-release and unstable. Built for the books of the
-[NixIPI spec](https://gitlab.com/nixipi/nixipi-spec): Acta's own, Nihil's and
+[NixIPI spec](https://github.com/nixipi/nixipi-spec): Acta's own, Nihil's and
 age-plugin-fido2-rk's.
 
 ## Security
 
 See [`SECURITY.md`](SECURITY.md). Please do not report vulnerabilities in public
-issues or on the GitHub mirror when it exists.
+issues.
 
 ## Contributing
 
 The canonical repository is
-[gitlab.com/nixipi/acta](https://gitlab.com/nixipi/acta). Behavior changes
+[github.com/nixipi/acta](https://github.com/nixipi/acta). Behavior changes
 start in the book, in the NixIPI spec.
+
+This repository moved from GitLab to GitHub. CI is pending migration; when it migrates, this line and `.gitlab-ci.yml` will be removed.
 
 ## License
 

@@ -5,7 +5,7 @@
 # Security
 
 Acta's disclosure policy is part of its book, in the NixIPI spec:
-[`books/acta/SECURITY.md`](https://gitlab.com/nixipi/nixipi-spec/-/blob/main/books/acta/SECURITY.md).
+[`books/acta/SECURITY.md`](https://github.com/nixipi/nixipi-spec/blob/main/books/acta/SECURITY.md).
 It says what counts as a flaw in Acta, how to report one, and how a report is
 handled.
 
@@ -20,5 +20,4 @@ live repository, and verify its fingerprint before encrypting:
 | Encryption subkey | `cv25519/3A21F40FF3B384B8` |
 | Subkey fingerprint | `6D72 1973 A40B EE90 9521  9069 3A21 F40F F3B3 84B8` |
 
-Please do not report vulnerabilities in public issues or on the GitHub mirror
-when it exists.
+Please do not report vulnerabilities in public issues.

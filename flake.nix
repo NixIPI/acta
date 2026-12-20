@@ -8,7 +8,7 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     nixipi-spec = {
-      url = "gitlab:nixipi/nixipi-spec";
+      url = "github:nixipi/nixipi-spec";
       flake = false;
     };
   };
@@ -136,6 +136,7 @@
             rust-analyzer
             mdbook
             nixpkgs-fmt
+            reuse
             shellcheck
             yq-go
           ];

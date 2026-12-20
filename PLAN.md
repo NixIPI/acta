@@ -20,7 +20,7 @@ the specification.
       `acta migrate` checks and renders as before.
 - [x] Provenance for every requirement and commitment, verified against the
       archive.
-- [ ] Hosting.
+- [x] Hosting, apart from CI.
 - [x] The age-plugin-fido2-rk specification adopts Acta, in the NixIPI spec.
 - [x] Nihil adopts Acta, in the NixIPI spec: its corpus and data layer migrated
       to KDL, and `toml` and `acta migrate` dropped.
@@ -42,8 +42,8 @@ NixIPI spec, in this order:
 2. [x] Acta's book, then Nihil's, into the NixIPI spec. Nihil's corpus and data
    layer are migrated to KDL on the way, and Acta then drops its `toml`
    dependency and `acta migrate`, before the NixIPI spec's first commit.
-3. [x] The NixIPI spec on GitLab. Like Acta and Nihil, it runs no GitLab
-   pipeline until the NixIPI group runner exists; `./ci.sh` runs its jobs.
+3. [x] The NixIPI spec on GitHub. Like Acta and Nihil, it runs no pipeline until
+   CI migrates; `./ci.sh` runs its jobs.
 4. [x] Acta's repository, then Nihil's, drop their books and take the NixIPI
    spec as an input.
 
@@ -57,17 +57,9 @@ tracked there.
 Each step is outward-facing and is confirmed with the author first.
 
 1. [x] The author makes the initial commit.
-2. [x] `nixipi/acta` on GitLab.
-3. [ ] Protect `main`; "pipelines must succeed"; mirror protected branches only.
-4. [ ] The GitHub mirror, which does not exist yet: `gh repo create
-   nixipi/acta`, its description pointing to GitLab; issues, wiki and Actions
-   off; Dependabot alerts and private vulnerability reporting on.
-5. [ ] GitLab push mirror with a fine-grained GitHub token; record its expiry
-   here.
-6. [ ] The NixIPI group runner, shared with the other NixIPI projects. Until it
-   exists, `.gitlab-ci.yml` creates no pipeline (`workflow` → `when: never`).
-   Then its rules come back: merge-request pipelines, branch pipelines unless a
-   merge request is open, and tag pipelines.
+2. [x] `nixipi/acta` on GitHub, with `main` protected.
+3. [ ] CI, which is pending migration. Until then no pipeline runs, and
+   `./ci.sh` runs its jobs.
 
 ## Later
 

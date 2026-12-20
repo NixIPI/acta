@@ -7,7 +7,7 @@ version = "0.1.0"
 edition = "2024"
 license = "MIT"
 description = "Provenance for AI-written specifications"
-repository = "https://gitlab.com/nixipi/acta"
+repository = "https://github.com/nixipi/acta"
 publish = false
 
 [dependencies]
